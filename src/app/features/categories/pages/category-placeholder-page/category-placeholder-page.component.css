@@ -137,10 +137,34 @@
 
 @media (max-width: 640px) {
   .category-hero {
+    flex-direction: column;
+    align-items: stretch;
     padding: 1.15rem;
+    gap: 1rem;
+    border-radius: var(--radius-lg);
   }
 
-  .category-hero,
+  .category-hero__content {
+    max-width: none;
+  }
+
+  .category-hero h1 {
+    margin: 0.6rem 0 0.45rem;
+    font-size: clamp(1.5rem, 7vw, 2.05rem);
+    line-height: 1.15;
+  }
+
+  .category-hero p {
+    margin: 0;
+    line-height: 1.7;
+    font-size: 0.95rem;
+  }
+
+  .category-hero__back {
+    min-height: 2.9rem;
+    padding-inline: 1rem;
+  }
+
   .toolbar {
     align-items: stretch;
   }
