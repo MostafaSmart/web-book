@@ -1,0 +1,16 @@
+import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { AuthFacade } from '../auth.facade';
+
+export const authEntryGuard: CanActivateFn = async () => {
+  const authFacade = inject(AuthFacade);
+  const router = inject(Router);
+
+  await authFacade.waitUntilInitialized();
+
+  if (!authFacade.firebaseUser()) {
+    return true;
+  }
+
+  return router.createUrlTree([authFacade.isProfileComplete() ? '/' : '/auth/complete-profile']);
+};

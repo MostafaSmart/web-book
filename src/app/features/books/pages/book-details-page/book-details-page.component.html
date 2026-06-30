@@ -1,0 +1,52 @@
+<section class="container details-page">
+  @if (loading()) {
+    <p>{{ 'COMMON.LOADING' | translate }}</p>
+  } @else if (!book()) {
+    <p>{{ 'BOOKS.DETAILS.NOT_FOUND' | translate }}</p>
+  } @else if (book(); as item) {
+    <div class="details-grid">
+      <div class="details-gallery">
+        @for (image of gallery(); track image) {
+          <img [src]="image" [alt]="item.title" />
+        }
+      </div>
+
+      <div class="details-content">
+        <span class="eyebrow">{{ item.categoryName }}</span>
+        <h1>{{ item.title }}</h1>
+        <p class="author">{{ item.author }}</p>
+        <div class="price-row">
+          <strong>{{ item.price }} {{ item.currency }}</strong>
+          <span>★ {{ item.rating }} ({{ item.ratingCount }})</span>
+        </div>
+        <p>
+          {{
+            showFullDescription()
+              ? item.description
+              : (item.description | slice: 0 : 260) + (item.description.length > 260 ? '...' : '')
+          }}
+        </p>
+        @if (item.description.length > 260) {
+          <button type="button" class="text-button" (click)="showFullDescription.set(!showFullDescription())">
+            {{
+              showFullDescription()
+                ? ('BOOKS.DETAILS.SHOW_LESS' | translate)
+                : ('BOOKS.DETAILS.SHOW_MORE' | translate)
+            }}
+          </button>
+        }
+
+        <div class="purchase-box">
+          <label>
+            {{ 'BOOKS.DETAILS.QUANTITY' | translate }}
+            <input type="number" min="1" [max]="item.quantity" value="1" />
+          </label>
+          <div class="purchase-box__actions">
+            <button type="button" class="btn btn--primary">{{ 'BOOKS.DETAILS.ORDER' | translate }}</button>
+            <button type="button" class="btn btn--ghost">{{ 'BOOKS.DETAILS.FAVORITE' | translate }}</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</section>

@@ -1,0 +1,103 @@
+@if (loading()) {
+  <section class="container home-skeleton">
+    <div class="home-skeleton__hero"></div>
+    <div class="home-skeleton__grid">
+      <div class="home-skeleton__card"></div>
+      <div class="home-skeleton__card"></div>
+      <div class="home-skeleton__card"></div>
+    </div>
+  </section>
+} @else if (content(); as homeContent) {
+  <section class="hero">
+    <div class="container hero__grid">
+      <div class="hero__content">
+        <span class="eyebrow">{{ 'HOME.EYEBROW' | translate }}</span>
+        <h1>{{ activeBannerText() || ('HOME.DEFAULT_HEADLINE' | translate) }}</h1>
+        <p>{{ 'HOME.HERO_COPY' | translate }}</p>
+        <div class="hero__actions">
+          <a routerLink="/books/recent" class="btn btn--primary">{{ 'HOME.BROWSE_NOW' | translate }}</a>
+          <a href="#features" class="btn btn--ghost">{{ 'HOME.LEARN_MORE' | translate }}</a>
+        </div>
+      </div>
+
+      <div class="hero__visual">
+        @if (activeBanner(); as banner) {
+          <img [src]="banner.image" [alt]="activeBannerText()" class="hero__image" />
+        }
+        <div class="hero__dots">
+          @for (banner of homeContent.banners; track banner.id; let index = $index) {
+            <button
+              type="button"
+              class="hero__dot"
+              [class.is-active]="index === activeBannerIndex()"
+              (click)="activeBannerIndex.set(index)"
+            ></button>
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container cards">
+    <article class="info-card">
+      <h3>{{ 'HOME.CARDS.TRUSTED.TITLE' | translate }}</h3>
+      <p>{{ 'HOME.CARDS.TRUSTED.TEXT' | translate }}</p>
+    </article>
+    <article class="info-card">
+      <h3>{{ 'HOME.CARDS.CARE.TITLE' | translate }}</h3>
+      <p>{{ 'HOME.CARDS.CARE.TEXT' | translate }}</p>
+    </article>
+    <article class="info-card">
+      <h3>{{ 'HOME.CARDS.CHOICE.TITLE' | translate }}</h3>
+      <p>{{ 'HOME.CARDS.CHOICE.TEXT' | translate }}</p>
+    </article>
+  </section>
+
+  <section id="features" class="container section">
+    <div class="section__heading">
+      <span class="eyebrow">{{ 'HOME.FEATURES.EYEBROW' | translate }}</span>
+      <h2>{{ 'HOME.FEATURES.TITLE' | translate }}</h2>
+    </div>
+    <div class="feature-list">
+      @for (feature of homeContent.features; track feature) {
+        <div class="feature-pill">{{ feature }}</div>
+      }
+    </div>
+  </section>
+
+  <section id="categories" class="container section section--split">
+    <div>
+      <span class="eyebrow">{{ 'HOME.SERVICES.EYEBROW' | translate }}</span>
+      <h2>{{ 'HOME.SERVICES.TITLE' | translate }}</h2>
+      <p>{{ 'HOME.SERVICES.COPY' | translate }}</p>
+    </div>
+    <div class="service-grid">
+      @for (serviceKey of serviceKeys; track serviceKey) {
+        <article class="service-card">
+          <h3>{{ serviceKey + '.TITLE' | translate }}</h3>
+          <p>{{ serviceKey + '.TEXT' | translate }}</p>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="container section">
+    <div class="contact-card">
+      <div>
+        <span class="eyebrow">{{ 'HOME.CONTACT.EYEBROW' | translate }}</span>
+        <h2>{{ homeContent.contacts.about[languageService.language()] }}</h2>
+        <p>{{ 'HOME.CONTACT.COPY' | translate }}</p>
+      </div>
+
+      <div class="contact-card__links">
+        <a [href]="'tel:' + homeContent.contacts.phone">{{ homeContent.contacts.phone }}</a>
+        <a [href]="homeContent.contacts.whatsapp.startsWith('http') ? homeContent.contacts.whatsapp : 'https://wa.me/' + homeContent.contacts.whatsapp">
+          WhatsApp
+        </a>
+        <a [href]="homeContent.contacts.instagram" target="_blank" rel="noopener">Instagram</a>
+        <a [href]="homeContent.contacts.facebook" target="_blank" rel="noopener">Facebook</a>
+        <a [href]="homeContent.contacts.website" target="_blank" rel="noopener">{{ 'HOME.CONTACT.WEBSITE' | translate }}</a>
+      </div>
+    </div>
+  </section>
+}

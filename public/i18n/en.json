@@ -1,0 +1,102 @@
+{
+  "COMMON": {
+    "LOADING": "Loading..."
+  },
+  "NAV": {
+    "HOME": "Home",
+    "NEW": "New",
+    "CATEGORIES": "Categories"
+  },
+  "HEADER": {
+    "TAGLINE": "Your modern print bookstore"
+  },
+  "THEME": {
+    "LIGHT": "Light",
+    "DARK": "Dark"
+  },
+  "FOOTER": {
+    "COPY": "An elegant place to explore and order printed books with ease."
+  },
+  "AUTH": {
+    "LOGIN": "Sign in",
+    "LOGIN_EYEBROW": "Welcome back",
+    "LOGIN_TITLE": "Sign in to the bookstore",
+    "LOGIN_COPY": "Use your Google account to access your profile and prepare for future order features.",
+    "LOGIN_WITH_GOOGLE": "Continue with Google",
+    "LOGIN_ERRORS": {
+      "GOOGLE_CANCELLED": "Google sign-in could not be completed. Please try again."
+    },
+    "COMPLETE_PROFILE": {
+      "EYEBROW": "Profile setup",
+      "TITLE": "Complete your profile",
+      "COPY": "This looks like your first visit. Please add your full name and phone number to finish registration.",
+      "FULL_NAME": "Full name",
+      "PHONE": "Phone number",
+      "SUBMIT": "Save and continue",
+      "ERROR": "We could not save your details right now. Please try again."
+    }
+  },
+  "HOME": {
+    "EYEBROW": "Printed book store",
+    "DEFAULT_HEADLINE": "Discover a world of books",
+    "HERO_COPY": "A curated collection of novels, thoughtful reads, and fresh arrivals wrapped in a polished shopping experience.",
+    "BROWSE_NOW": "Browse now",
+    "LEARN_MORE": "Learn more",
+    "CARDS": {
+      "TRUSTED": {
+        "TITLE": "Trusted picks",
+        "TEXT": "Carefully selected titles for new readers and collectors building a home library."
+      },
+      "CARE": {
+        "TITLE": "Attention to detail",
+        "TEXT": "Clear covers, rich descriptions, and useful ratings to help every purchase feel confident."
+      },
+      "CHOICE": {
+        "TITLE": "Always expanding",
+        "TEXT": "From page-turning fiction to culture titles and fresh arrivals added regularly."
+      }
+    },
+    "FEATURES": {
+      "EYEBROW": "Store features",
+      "TITLE": "Why readers choose us"
+    },
+    "SERVICES": {
+      "EYEBROW": "Services",
+      "TITLE": "Built for readers",
+      "COPY": "A smooth interface, flexible organization, and clear book data that helps visitors find the right title fast.",
+      "CURATED": {
+        "TITLE": "Curated recommendations",
+        "TEXT": "Smart presentation of new and standout titles with the details readers care about before buying."
+      },
+      "SHIPPING": {
+        "TITLE": "Fast preparation",
+        "TEXT": "Orders are prepared with care and the flow is ready to grow into tracking and delivery states later."
+      },
+      "SUPPORT": {
+        "TITLE": "Helpful support",
+        "TEXT": "Reach customer care quickly through phone, WhatsApp, and social channels."
+      }
+    },
+    "CONTACT": {
+      "EYEBROW": "Customer care",
+      "COPY": "We are here to answer questions, recommend titles, and support the next steps of your order flow.",
+      "WEBSITE": "Official website"
+    }
+  },
+  "BOOKS": {
+    "RECENT": {
+      "EYEBROW": "Fresh arrivals",
+      "TITLE": "Recently added books",
+      "EMPTY": "No books are available yet.",
+      "LOAD_MORE": "Load more"
+    },
+    "DETAILS": {
+      "NOT_FOUND": "This book could not be found.",
+      "SHOW_MORE": "Show more",
+      "SHOW_LESS": "Show less",
+      "QUANTITY": "Quantity",
+      "ORDER": "Order",
+      "FAVORITE": "Add to favorites"
+    }
+  }
+}

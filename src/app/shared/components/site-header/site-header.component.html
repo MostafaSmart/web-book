@@ -1,0 +1,75 @@
+<header class="header">
+  <div class="container header__inner">
+    <a class="brand" routerLink="/">
+      <img [src]="currentLogo()" alt="Novara Book Store" class="brand__logo" />
+      <div class="brand__text">
+        <strong>Novara Book</strong>
+        <span>{{ 'HEADER.TAGLINE' | translate }}</span>
+      </div>
+    </a>
+
+    <nav class="nav">
+      @for (item of navigationItems; track item.key) {
+        <a [routerLink]="item.link" [fragment]="item.fragment" routerLinkActive="is-active" class="nav__link">
+          {{ item.key | translate }}
+        </a>
+      }
+    </nav>
+
+    <div class="header__actions">
+      <div class="segmented" aria-label="Language switcher">
+        <button
+          type="button"
+          class="segmented__button"
+          [ngClass]="{ 'is-active': languageService.language() === 'ar' }"
+          (click)="setLanguage('ar')"
+        >
+          عربي
+        </button>
+        <button
+          type="button"
+          class="segmented__button"
+          [ngClass]="{ 'is-active': languageService.language() === 'en' }"
+          (click)="setLanguage('en')"
+        >
+          EN
+        </button>
+      </div>
+
+      <div class="segmented" aria-label="Theme switcher">
+        <button
+          type="button"
+          class="segmented__button"
+          [ngClass]="{ 'is-active': themeService.themeMode() === 'light' }"
+          (click)="setTheme('light')"
+        >
+          {{ 'THEME.LIGHT' | translate }}
+        </button>
+        <button
+          type="button"
+          class="segmented__button"
+          [ngClass]="{ 'is-active': themeService.themeMode() === 'dark' }"
+          (click)="setTheme('dark')"
+        >
+          {{ 'THEME.DARK' | translate }}
+        </button>
+      </div>
+
+      @if (authFacade.isLoggedIn()) {
+        <button type="button" class="profile-chip" (click)="authFacade.logout()">
+          @if (authFacade.firebaseUser()?.photoURL; as photoUrl) {
+            <img [src]="photoUrl" class="profile-chip__avatar" alt="User avatar" />
+          } @else {
+            <span class="profile-chip__placeholder">
+              {{ authFacade.appUser()?.fullName?.charAt(0) || authFacade.firebaseUser()?.displayName?.charAt(0) }}
+            </span>
+          }
+        </button>
+      } @else {
+        <a routerLink="/auth/login" class="header__cta">
+          {{ 'AUTH.LOGIN' | translate }}
+        </a>
+      }
+    </div>
+  </div>
+</header>

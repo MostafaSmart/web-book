@@ -1,0 +1,16 @@
+<section class="auth-page container">
+  <div class="auth-card">
+    <span class="eyebrow">{{ 'AUTH.LOGIN_EYEBROW' | translate }}</span>
+    <h1>{{ 'AUTH.LOGIN_TITLE' | translate }}</h1>
+    <p>{{ 'AUTH.LOGIN_COPY' | translate }}</p>
+
+    <button type="button" class="google-button" (click)="signInWithGoogle()" [disabled]="authFacade.loading()">
+      <span>G</span>
+      {{ 'AUTH.LOGIN_WITH_GOOGLE' | translate }}
+    </button>
+
+    @if (authFacade.errorMessage(); as errorKey) {
+      <p class="auth-error">{{ errorKey | translate }}</p>
+    }
+  </div>
+</section>

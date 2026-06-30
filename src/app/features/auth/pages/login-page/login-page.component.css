@@ -1,0 +1,53 @@
+.auth-page {
+  display: grid;
+  place-items: center;
+  min-height: calc(100dvh - 12rem);
+  padding-block: 2rem;
+}
+
+.auth-card {
+  max-width: 32rem;
+  width: 100%;
+  padding: 2rem;
+  border-radius: 2rem;
+  border: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--surface), var(--surface-raised));
+  box-shadow: var(--shadow);
+}
+
+.auth-card h1 {
+  margin: 0.75rem 0;
+  font-size: clamp(2rem, 4vw, 3rem);
+}
+
+.google-button {
+  margin-top: 1.75rem;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  border-radius: 1rem;
+  border: 1px solid var(--border);
+  background: var(--background);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+  cursor: pointer;
+  font: inherit;
+}
+
+.google-button span {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #4285f4, #34a853);
+  color: white;
+  font-weight: 800;
+}
+
+.auth-error {
+  color: #d05c5c;
+  margin-top: 1rem;
+}

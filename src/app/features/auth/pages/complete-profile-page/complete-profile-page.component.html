@@ -1,0 +1,25 @@
+<section class="auth-page container">
+  <form class="auth-card" [formGroup]="form" (ngSubmit)="submit()">
+    <span class="eyebrow">{{ 'AUTH.COMPLETE_PROFILE.EYEBROW' | translate }}</span>
+    <h1>{{ 'AUTH.COMPLETE_PROFILE.TITLE' | translate }}</h1>
+    <p>{{ 'AUTH.COMPLETE_PROFILE.COPY' | translate }}</p>
+
+    <label class="field">
+      <span>{{ 'AUTH.COMPLETE_PROFILE.FULL_NAME' | translate }}</span>
+      <input type="text" formControlName="fullName" [placeholder]="'AUTH.COMPLETE_PROFILE.FULL_NAME' | translate" />
+    </label>
+
+    <label class="field">
+      <span>{{ 'AUTH.COMPLETE_PROFILE.PHONE' | translate }}</span>
+      <input type="tel" formControlName="phone" [placeholder]="'AUTH.COMPLETE_PROFILE.PHONE' | translate" />
+    </label>
+
+    <button type="submit" class="submit-button" [disabled]="authFacade.loading()">
+      {{ 'AUTH.COMPLETE_PROFILE.SUBMIT' | translate }}
+    </button>
+
+    @if (authFacade.errorMessage(); as errorKey) {
+      <p class="auth-error">{{ errorKey | translate }}</p>
+    }
+  </form>
+</section>

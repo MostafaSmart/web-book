@@ -1,1 +1,115 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --brand: #077398;
+  --brand-strong: #04516c;
+  --background: #f5f7fb;
+  --surface: #ffffff;
+  --surface-raised: #eaf3f6;
+  --text: #15242b;
+  --muted: #5f737d;
+  --border: rgba(17, 50, 61, 0.12);
+  --shadow: 0 24px 60px rgba(4, 34, 46, 0.12);
+  --shadow-soft: 0 14px 32px rgba(10, 46, 59, 0.08);
+}
+
+:root[data-theme='dark'] {
+  --background: #07141a;
+  --surface: #0c1d25;
+  --surface-raised: #132833;
+  --text: #edf5f8;
+  --muted: #9cb3be;
+  --border: rgba(186, 223, 235, 0.12);
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
+  --shadow-soft: 0 14px 32px rgba(0, 0, 0, 0.22);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  background:
+    radial-gradient(circle at top, rgba(7, 115, 152, 0.08), transparent 30%),
+    var(--background);
+  color: var(--text);
+  font-family: Tahoma, 'Segoe UI', sans-serif;
+}
+
+html[dir='ltr'] body {
+  font-family: 'Trebuchet MS', 'Segoe UI', sans-serif;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a,
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  line-height: 1.05;
+}
+
+p {
+  line-height: 1.8;
+}
+
+.container {
+  width: min(1180px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.eyebrow {
+  display: inline-flex;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
+  background: color-mix(in srgb, var(--brand) 11%, transparent);
+  color: var(--brand);
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.25rem;
+  padding-inline: 1.3rem;
+  border-radius: 999px;
+  text-decoration: none;
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn--primary {
+  color: white;
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+}
+
+.btn--ghost {
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
