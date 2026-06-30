@@ -1,3 +1,8 @@
+@import '@fontsource/cairo/400.css';
+@import '@fontsource/cairo/600.css';
+@import '@fontsource/cairo/700.css';
+@import '@fontsource/cairo/800.css';
+
 :root {
   --brand: #077398;
   --brand-strong: #04516c;
@@ -9,6 +14,13 @@
   --border: rgba(17, 50, 61, 0.12);
   --shadow: 0 24px 60px rgba(4, 34, 46, 0.12);
   --shadow-soft: 0 14px 32px rgba(10, 46, 59, 0.08);
+  --radius-sm: 0.55rem;
+  --radius-md: 0.9rem;
+  --radius-lg: 1.15rem;
+  --radius-xl: 1.4rem;
+  --radius-pill: 999px;
+  --motion-duration: 420ms;
+  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 :root[data-theme='dark'] {
@@ -39,7 +51,7 @@ body {
     radial-gradient(circle at top, rgba(7, 115, 152, 0.08), transparent 30%),
     var(--background);
   color: var(--text);
-  font-family: Tahoma, 'Segoe UI', sans-serif;
+  font-family: 'Cairo', Tahoma, 'Segoe UI', sans-serif;
 }
 
 html[dir='ltr'] body {
@@ -79,7 +91,7 @@ p {
 .eyebrow {
   display: inline-flex;
   padding: 0.45rem 0.9rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
   background: color-mix(in srgb, var(--brand) 11%, transparent);
   color: var(--brand);
@@ -94,7 +106,7 @@ p {
   justify-content: center;
   min-height: 3.25rem;
   padding-inline: 1.3rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   text-decoration: none;
   transition: transform 180ms ease, background 180ms ease, color 180ms ease;
 }
@@ -112,4 +124,50 @@ p {
   color: var(--text);
   background: var(--surface);
   border: 1px solid var(--border);
+}
+
+.section-reveal,
+.stagger-grid > * {
+  animation: rise-in var(--motion-duration) var(--motion-ease) both;
+}
+
+.stagger-grid > *:nth-child(2) {
+  animation-delay: 70ms;
+}
+
+.stagger-grid > *:nth-child(3) {
+  animation-delay: 140ms;
+}
+
+.stagger-grid > *:nth-child(4) {
+  animation-delay: 210ms;
+}
+
+.stagger-grid > *:nth-child(5) {
+  animation-delay: 280ms;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

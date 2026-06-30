@@ -1,12 +1,12 @@
-import { NgClass } from '@angular/common';
-import { Component, computed, inject } from '@angular/core';
+import { DOCUMENT, NgClass } from '@angular/common';
+import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { AuthFacade } from '../../../features/auth/auth.facade';
-import { LanguageService } from '../../../core/services/language.service';
-import { ThemeService } from '../../../core/services/theme.service';
 import { AppLanguage } from '../../../core/models/app-language.type';
 import { ThemeMode } from '../../../core/models/theme-mode.type';
+import { LanguageService } from '../../../core/services/language.service';
+import { ThemeService } from '../../../core/services/theme.service';
+import { AuthFacade } from '../../../features/auth/auth.facade';
 
 @Component({
   selector: 'app-site-header',
@@ -15,16 +15,18 @@ import { ThemeMode } from '../../../core/models/theme-mode.type';
   styleUrl: './site-header.component.css'
 })
 export class SiteHeaderComponent {
+  private readonly document = inject(DOCUMENT);
   readonly authFacade = inject(AuthFacade);
   readonly languageService = inject(LanguageService);
   readonly themeService = inject(ThemeService);
+  readonly drawerOpen = signal(false);
   readonly currentLogo = computed(() =>
     this.themeService.resolvedTheme() === 'dark' ? '/brand/logo_dark.png' : '/brand/logo_lite.png'
   );
   readonly navigationItems = [
     { key: 'NAV.HOME', link: '/', fragment: undefined },
     { key: 'NAV.NEW', link: '/books/recent', fragment: undefined },
-    { key: 'NAV.CATEGORIES', link: '/', fragment: 'categories' }
+    { key: 'NAV.CATEGORIES', link: '/categories', fragment: undefined }
   ];
 
   setLanguage(language: AppLanguage) {
@@ -33,5 +35,20 @@ export class SiteHeaderComponent {
 
   setTheme(mode: ThemeMode) {
     this.themeService.setTheme(mode);
+  }
+
+  toggleDrawer() {
+    this.drawerOpen.update((value) => !value);
+    this.document.body.style.overflow = this.drawerOpen() ? 'hidden' : '';
+  }
+
+  closeDrawer() {
+    this.drawerOpen.set(false);
+    this.document.body.style.overflow = '';
+  }
+
+  @HostListener('document:keydown.escape')
+  onEscape() {
+    this.closeDrawer();
   }
 }

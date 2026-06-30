@@ -8,9 +8,9 @@
     </div>
   </section>
 } @else if (content(); as homeContent) {
-  <section class="hero">
+  <section class="hero section-reveal">
     <div class="container hero__grid">
-      <div class="hero__content">
+      <div class="hero__content section-reveal">
         <span class="eyebrow">{{ 'HOME.EYEBROW' | translate }}</span>
         <h1>{{ activeBannerText() || ('HOME.DEFAULT_HEADLINE' | translate) }}</h1>
         <p>{{ 'HOME.HERO_COPY' | translate }}</p>
@@ -20,7 +20,7 @@
         </div>
       </div>
 
-      <div class="hero__visual">
+      <div class="hero__visual section-reveal">
         @if (activeBanner(); as banner) {
           <img [src]="banner.image" [alt]="activeBannerText()" class="hero__image" />
         }
@@ -38,7 +38,7 @@
     </div>
   </section>
 
-  <section class="container cards">
+  <section class="container cards stagger-grid">
     <article class="info-card">
       <h3>{{ 'HOME.CARDS.TRUSTED.TITLE' | translate }}</h3>
       <p>{{ 'HOME.CARDS.TRUSTED.TEXT' | translate }}</p>
@@ -53,7 +53,7 @@
     </article>
   </section>
 
-  <section id="features" class="container section">
+  <section id="features" class="container section section-reveal">
     <div class="section__heading">
       <span class="eyebrow">{{ 'HOME.FEATURES.EYEBROW' | translate }}</span>
       <h2>{{ 'HOME.FEATURES.TITLE' | translate }}</h2>
@@ -65,13 +65,13 @@
     </div>
   </section>
 
-  <section id="categories" class="container section section--split">
+  <section class="container section section--split section-reveal">
     <div>
       <span class="eyebrow">{{ 'HOME.SERVICES.EYEBROW' | translate }}</span>
       <h2>{{ 'HOME.SERVICES.TITLE' | translate }}</h2>
       <p>{{ 'HOME.SERVICES.COPY' | translate }}</p>
     </div>
-    <div class="service-grid">
+      <div class="service-grid stagger-grid">
       @for (serviceKey of serviceKeys; track serviceKey) {
         <article class="service-card">
           <h3>{{ serviceKey + '.TITLE' | translate }}</h3>
@@ -81,7 +81,7 @@
     </div>
   </section>
 
-  <section class="container section">
+  <section class="container section section-reveal">
     <div class="contact-card">
       <div>
         <span class="eyebrow">{{ 'HOME.CONTACT.EYEBROW' | translate }}</span>

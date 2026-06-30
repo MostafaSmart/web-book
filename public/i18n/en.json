@@ -10,6 +10,24 @@
   "HEADER": {
     "TAGLINE": "Your modern print bookstore"
   },
+  "DRAWER": {
+    "TITLE": "Menu",
+    "LANGUAGE": "Language",
+    "THEME": "Theme",
+    "LOGOUT": "Log out"
+  },
+  "DRAWER": {
+    "TITLE": "Menu",
+    "LANGUAGE": "Language",
+    "THEME": "Theme",
+    "LOGOUT": "Log out"
+  },
+  "DRAWER": {
+    "TITLE": "Menu",
+    "LANGUAGE": "Language",
+    "THEME": "Theme",
+    "LOGOUT": "Log out"
+  },
   "THEME": {
     "LIGHT": "Light",
     "DARK": "Dark"
@@ -97,6 +115,42 @@
       "QUANTITY": "Quantity",
       "ORDER": "Order",
       "FAVORITE": "Add to favorites"
+    }
+  },
+  "CATEGORIES": {
+    "EYEBROW": "Library sections",
+    "TITLE": "Explore categories",
+    "COPY": "Choose the section that matches your taste and jump quickly into the books that belong there.",
+    "EMPTY": "No categories are available right now.",
+    "DETAIL": {
+      "TITLE": "Books for this category are coming soon",
+      "COPY": "This route is ready, and the next step will be showing the books that belong to this category here.",
+      "BACK": "Back to categories",
+      "NOT_FOUND": "This category could not be found."
+    }
+  },
+  "CATEGORIES": {
+    "EYEBROW": "Library sections",
+    "TITLE": "Explore categories",
+    "COPY": "Choose the section that matches your taste and jump quickly into the books that belong there.",
+    "EMPTY": "No categories are available right now.",
+    "DETAIL": {
+      "TITLE": "Books for this category are coming soon",
+      "COPY": "This route is ready, and the next step will be showing the books that belong to this category here.",
+      "BACK": "Back to categories",
+      "NOT_FOUND": "This category could not be found."
+    }
+  },
+  "CATEGORIES": {
+    "EYEBROW": "Library sections",
+    "TITLE": "Explore categories",
+    "COPY": "Choose the section that matches your taste and jump quickly into the books that belong there.",
+    "EMPTY": "No categories are available right now.",
+    "DETAIL": {
+      "TITLE": "Books for this category are coming soon",
+      "COPY": "This route is ready, and the next step will be showing the books that belong to this category here.",
+      "BACK": "Back to categories",
+      "NOT_FOUND": "This category could not be found."
     }
   }
 }

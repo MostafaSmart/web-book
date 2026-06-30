@@ -47,6 +47,20 @@ export const routes: Routes = [
           import('./features/books/pages/book-details-page/book-details-page.component').then(
             (m) => m.BookDetailsPageComponent
           )
+      },
+      {
+        path: 'categories',
+        loadComponent: () =>
+          import('./features/categories/pages/categories-page/categories-page.component').then(
+            (m) => m.CategoriesPageComponent
+          )
+      },
+      {
+        path: 'categories/:id',
+        loadComponent: () =>
+          import(
+            './features/categories/pages/category-placeholder-page/category-placeholder-page.component'
+          ).then((m) => m.CategoryPlaceholderPageComponent)
       }
     ]
   },

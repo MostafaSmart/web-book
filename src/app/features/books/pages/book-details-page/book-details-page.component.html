@@ -1,11 +1,11 @@
-<section class="container details-page">
+﻿<section class="container details-page">
   @if (loading()) {
     <p>{{ 'COMMON.LOADING' | translate }}</p>
   } @else if (!book()) {
     <p>{{ 'BOOKS.DETAILS.NOT_FOUND' | translate }}</p>
   } @else if (book(); as item) {
-    <div class="details-grid">
-      <div class="details-gallery">
+    <div class="details-grid section-reveal">
+      <div class="details-gallery stagger-grid">
         @for (image of gallery(); track image) {
           <img [src]="image" [alt]="item.title" />
         }
@@ -17,7 +17,7 @@
         <p class="author">{{ item.author }}</p>
         <div class="price-row">
           <strong>{{ item.price }} {{ item.currency }}</strong>
-          <span>★ {{ item.rating }} ({{ item.ratingCount }})</span>
+          <span>&#9733; {{ item.rating }} ({{ item.ratingCount }})</span>
         </div>
         <p>
           {{

@@ -1,0 +1,32 @@
+<section class="container categories-page section-reveal">
+  <div class="page-heading">
+    <span class="eyebrow">{{ 'CATEGORIES.EYEBROW' | translate }}</span>
+    <h1>{{ 'CATEGORIES.TITLE' | translate }}</h1>
+    <p>{{ 'CATEGORIES.COPY' | translate }}</p>
+  </div>
+
+  @if (loading()) {
+    <p>{{ 'COMMON.LOADING' | translate }}</p>
+  } @else if (!categories().length) {
+    <p>{{ 'CATEGORIES.EMPTY' | translate }}</p>
+  } @else {
+    <div class="categories-grid stagger-grid">
+      @for (category of categories(); track category.id) {
+        <a class="category-card" [routerLink]="['/categories', category.id]">
+          @if (category.imageUrl) {
+            <img [src]="category.imageUrl" [alt]="category.name" class="category-card__image" />
+          } @else {
+            <div class="category-card__placeholder">
+              <span>{{ category.name.charAt(0) }}</span>
+            </div>
+          }
+
+          <div class="category-card__body">
+            <h3>{{ category.name }}</h3>
+            <p>{{ category.description }}</p>
+          </div>
+        </a>
+      }
+    </div>
+  }
+</section>

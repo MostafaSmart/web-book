@@ -1,0 +1,24 @@
+.category-placeholder {
+  min-height: 60dvh;
+  display: grid;
+  place-items: center;
+  padding-block: 3rem;
+}
+
+.placeholder-card {
+  max-width: 38rem;
+  padding: 2rem;
+  border-radius: var(--radius-xl);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.placeholder-card h1 {
+  margin: 0.8rem 0;
+}
+
+.placeholder-card p {
+  color: var(--muted);
+  margin-bottom: 1.25rem;
+}

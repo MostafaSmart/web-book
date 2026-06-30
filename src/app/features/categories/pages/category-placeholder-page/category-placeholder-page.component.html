@@ -1,0 +1,14 @@
+<section class="container category-placeholder section-reveal">
+  @if (loading()) {
+    <p>{{ 'COMMON.LOADING' | translate }}</p>
+  } @else if (!category()) {
+    <p>{{ 'CATEGORIES.DETAIL.NOT_FOUND' | translate }}</p>
+  } @else if (category(); as item) {
+    <div class="placeholder-card">
+      <span class="eyebrow">{{ item.name }}</span>
+      <h1>{{ 'CATEGORIES.DETAIL.TITLE' | translate }}</h1>
+      <p>{{ 'CATEGORIES.DETAIL.COPY' | translate }}</p>
+      <a routerLink="/categories" class="btn btn--ghost">{{ 'CATEGORIES.DETAIL.BACK' | translate }}</a>
+    </div>
+  }
+</section>

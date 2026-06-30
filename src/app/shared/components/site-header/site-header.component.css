@@ -53,7 +53,7 @@
 
 .nav__link {
   padding: 0.7rem 1rem;
-  border-radius: 999px;
+  border-radius: var(--radius-md);
   color: var(--muted);
   text-decoration: none;
   transition: 180ms ease;
@@ -78,12 +78,13 @@
   padding: 0.2rem;
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
 }
 
 .segmented__button,
 .profile-chip,
-.header__cta {
+.header__cta,
+.menu-toggle {
   border: 0;
   cursor: pointer;
   font: inherit;
@@ -91,7 +92,7 @@
 
 .segmented__button {
   padding: 0.45rem 0.8rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: var(--muted);
   background: transparent;
 }
@@ -103,7 +104,7 @@
 
 .header__cta {
   padding: 0.8rem 1.1rem;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   color: white;
   text-decoration: none;
   background: linear-gradient(135deg, var(--brand), var(--brand-strong));
@@ -113,7 +114,7 @@
   width: 2.9rem;
   height: 2.9rem;
   padding: 0;
-  border-radius: 999px;
+  border-radius: var(--radius-pill);
   overflow: hidden;
   background: var(--surface-raised);
   border: 1px solid var(--border);
@@ -136,14 +137,142 @@
   color: var(--brand);
 }
 
+.menu-toggle {
+  display: none;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.26rem;
+}
+
+.menu-toggle span {
+  width: 1.15rem;
+  height: 2px;
+  background: var(--text);
+  border-radius: var(--radius-pill);
+}
+
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 20, 28, 0.42);
+  border: 0;
+  z-index: 29;
+  animation: fade-in 220ms ease both;
+}
+
+.drawer {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  width: min(22rem, 88vw);
+  background: var(--surface);
+  border-inline-end: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  z-index: 30;
+  padding: 1.2rem;
+  display: grid;
+  grid-template-rows: auto auto auto 1fr;
+  gap: 1.25rem;
+  transform: translateX(-110%);
+  transition: transform 280ms var(--motion-ease);
+}
+
+html[dir='ltr'] .drawer {
+  right: 0;
+  left: auto;
+  transform: translateX(110%);
+  border-inline-end: 0;
+  border-inline-start: 1px solid var(--border);
+}
+
+.drawer.is-open {
+  transform: translateX(0);
+}
+
+.drawer__header,
+.drawer__section {
+  display: flex;
+  gap: 1rem;
+}
+
+.drawer__header {
+  align-items: center;
+  justify-content: space-between;
+}
+
+.drawer__section {
+  flex-direction: column;
+}
+
+.drawer__close {
+  width: 2.4rem;
+  height: 2.4rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: var(--surface-raised);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.drawer__nav {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.drawer__link {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  color: var(--muted);
+}
+
+.drawer__link.is-active,
+.drawer__link:hover {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.drawer__footer {
+  align-self: end;
+}
+
+.drawer__cta {
+  width: 100%;
+  justify-content: center;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
 @media (max-width: 960px) {
   .header__inner {
-    grid-template-columns: 1fr;
+    grid-template-columns: auto 1fr auto;
     padding-block: 1rem;
   }
 
   .nav,
   .header__actions {
-    justify-content: flex-start;
+    display: none;
+  }
+
+  .brand__text span {
+    display: none;
+  }
+
+  .menu-toggle {
+    display: inline-flex;
   }
 }
