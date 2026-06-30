@@ -1,4 +1,4 @@
-import { DOCUMENT, NgClass } from '@angular/common';
+﻿import { DOCUMENT, NgClass } from '@angular/common';
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ import { AuthFacade } from '../../../features/auth/auth.facade';
 })
 export class SiteHeaderComponent {
   private readonly document = inject(DOCUMENT);
+  private readonly mobileBreakpoint = 960;
   readonly authFacade = inject(AuthFacade);
   readonly languageService = inject(LanguageService);
   readonly themeService = inject(ThemeService);
@@ -50,5 +51,12 @@ export class SiteHeaderComponent {
   @HostListener('document:keydown.escape')
   onEscape() {
     this.closeDrawer();
+  }
+
+  @HostListener('window:resize')
+  onResize() {
+    if (window.innerWidth > this.mobileBreakpoint && this.drawerOpen()) {
+      this.closeDrawer();
+    }
   }
 }
