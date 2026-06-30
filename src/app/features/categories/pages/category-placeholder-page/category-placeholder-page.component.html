@@ -1,14 +1,71 @@
-<section class="container category-placeholder section-reveal">
-  @if (loading()) {
+<section class="container category-details-page">
+  @if (loading() && !category()) {
     <p>{{ 'COMMON.LOADING' | translate }}</p>
-  } @else if (!category()) {
-    <p>{{ 'CATEGORIES.DETAIL.NOT_FOUND' | translate }}</p>
-  } @else if (category(); as item) {
-    <div class="placeholder-card">
-      <span class="eyebrow">{{ item.name }}</span>
-      <h1>{{ 'CATEGORIES.DETAIL.TITLE' | translate }}</h1>
-      <p>{{ 'CATEGORIES.DETAIL.COPY' | translate }}</p>
+  } @else if (categoryMissing() || !category()) {
+    <div class="empty-state section-reveal">
+      <h1>{{ 'CATEGORIES.DETAIL.NOT_FOUND' | translate }}</h1>
       <a routerLink="/categories" class="btn btn--ghost">{{ 'CATEGORIES.DETAIL.BACK' | translate }}</a>
     </div>
+  } @else if (category(); as item) {
+    <div class="category-hero section-reveal">
+      <div class="category-hero__content">
+        <span class="eyebrow">{{ 'CATEGORIES.DETAIL.EYEBROW' | translate }}</span>
+        <h1>{{ item.name }}</h1>
+        <p>{{ headingCopy() || ('CATEGORIES.COPY' | translate) }}</p>
+      </div>
+
+      <a routerLink="/categories" class="btn btn--ghost category-hero__back">
+        {{ 'CATEGORIES.DETAIL.BACK' | translate }}
+      </a>
+    </div>
+
+    <div class="toolbar section-reveal">
+      <div class="toolbar__copy">
+        <strong>{{ 'CATEGORIES.DETAIL.SORT_LABEL' | translate }}</strong>
+      </div>
+
+      <div class="sort-tabs">
+        @for (sort of availableSorts; track sort) {
+          <button
+            type="button"
+            class="sort-tabs__button"
+            [class.is-active]="selectedSort() === sort"
+            (click)="changeSort(sort)"
+          >
+            {{ ('BOOK_SORT.' + sort) | translate }}
+          </button>
+        }
+      </div>
+    </div>
+
+    @if (loading() && category()) {
+      <p>{{ 'COMMON.LOADING' | translate }}</p>
+    } @else if (!books().length) {
+      <div class="empty-state">
+        <p>{{ 'CATEGORIES.DETAIL.EMPTY' | translate }}</p>
+      </div>
+    } @else {
+      <div class="books-grid stagger-grid">
+        @for (book of books(); track book.id) {
+          <a class="book-card" [routerLink]="['/books', book.id]">
+            <img [src]="book.coverImage" [alt]="book.title" />
+            <div class="book-card__body">
+              <h3>{{ book.title }}</h3>
+              <p>{{ book.author }}</p>
+              <div class="book-card__meta">
+                <strong>{{ book.price }} {{ book.currency }}</strong>
+                <span>&#9733; {{ book.rating }}</span>
+              </div>
+            </div>
+          </a>
+        }
+      </div>
+
+      @if (hasMore()) {
+        <button type="button" class="load-more" (click)="loadMore()" [disabled]="loadingMore()">
+          {{ 'BOOKS.RECENT.LOAD_MORE' | translate }}
+        </button>
+      }
+    }
   }
 </section>

@@ -72,91 +72,95 @@
       }
     </div>
 
-    <button type="button" class="menu-toggle" (click)="toggleDrawer()" [attr.aria-expanded]="drawerOpen()">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+    @if (isMobileViewport()) {
+      <button type="button" class="menu-toggle" (click)="toggleDrawer()" [attr.aria-expanded]="drawerOpen()">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    }
   </div>
 </header>
 
-@if (drawerOpen()) {
+@if (isMobileViewport() && drawerOpen()) {
   <button type="button" class="drawer-overlay" (click)="closeDrawer()" aria-label="Close menu"></button>
 }
 
-<aside class="drawer" [class.is-open]="drawerOpen()">
-  <div class="drawer__header">
-    <strong>{{ 'DRAWER.TITLE' | translate }}</strong>
-    <button type="button" class="drawer__close" (click)="closeDrawer()">×</button>
-  </div>
-
-  <nav class="drawer__nav">
-    @for (item of navigationItems; track item.key) {
-      <a
-        [routerLink]="item.link"
-        [fragment]="item.fragment"
-        routerLinkActive="is-active"
-        class="drawer__link"
-        (click)="closeDrawer()"
-      >
-        {{ item.key | translate }}
-      </a>
-    }
-  </nav>
-
-  <div class="drawer__section">
-    <span>{{ 'DRAWER.LANGUAGE' | translate }}</span>
-    <div class="segmented">
-      <button
-        type="button"
-        class="segmented__button"
-        [ngClass]="{ 'is-active': languageService.language() === 'ar' }"
-        (click)="setLanguage('ar')"
-      >
-        عربي
-      </button>
-      <button
-        type="button"
-        class="segmented__button"
-        [ngClass]="{ 'is-active': languageService.language() === 'en' }"
-        (click)="setLanguage('en')"
-      >
-        EN
-      </button>
+@if (isMobileViewport()) {
+  <aside class="drawer" [class.is-open]="drawerOpen()">
+    <div class="drawer__header">
+      <strong>{{ 'DRAWER.TITLE' | translate }}</strong>
+      <button type="button" class="drawer__close" (click)="closeDrawer()">×</button>
     </div>
-  </div>
 
-  <div class="drawer__section">
-    <span>{{ 'DRAWER.THEME' | translate }}</span>
-    <div class="segmented">
-      <button
-        type="button"
-        class="segmented__button"
-        [ngClass]="{ 'is-active': themeService.themeMode() === 'light' }"
-        (click)="setTheme('light')"
-      >
-        {{ 'THEME.LIGHT' | translate }}
-      </button>
-      <button
-        type="button"
-        class="segmented__button"
-        [ngClass]="{ 'is-active': themeService.themeMode() === 'dark' }"
-        (click)="setTheme('dark')"
-      >
-        {{ 'THEME.DARK' | translate }}
-      </button>
+    <nav class="drawer__nav">
+      @for (item of navigationItems; track item.key) {
+        <a
+          [routerLink]="item.link"
+          [fragment]="item.fragment"
+          routerLinkActive="is-active"
+          class="drawer__link"
+          (click)="closeDrawer()"
+        >
+          {{ item.key | translate }}
+        </a>
+      }
+    </nav>
+
+    <div class="drawer__section">
+      <span>{{ 'DRAWER.LANGUAGE' | translate }}</span>
+      <div class="segmented">
+        <button
+          type="button"
+          class="segmented__button"
+          [ngClass]="{ 'is-active': languageService.language() === 'ar' }"
+          (click)="setLanguage('ar')"
+        >
+          عربي
+        </button>
+        <button
+          type="button"
+          class="segmented__button"
+          [ngClass]="{ 'is-active': languageService.language() === 'en' }"
+          (click)="setLanguage('en')"
+        >
+          EN
+        </button>
+      </div>
     </div>
-  </div>
 
-  <div class="drawer__footer">
-    @if (authFacade.isLoggedIn()) {
-      <button type="button" class="header__cta drawer__cta" (click)="authFacade.logout(); closeDrawer()">
-        {{ 'DRAWER.LOGOUT' | translate }}
-      </button>
-    } @else {
-      <a routerLink="/auth/login" class="header__cta drawer__cta" (click)="closeDrawer()">
-        {{ 'AUTH.LOGIN' | translate }}
-      </a>
-    }
-  </div>
-</aside>
+    <div class="drawer__section">
+      <span>{{ 'DRAWER.THEME' | translate }}</span>
+      <div class="segmented">
+        <button
+          type="button"
+          class="segmented__button"
+          [ngClass]="{ 'is-active': themeService.themeMode() === 'light' }"
+          (click)="setTheme('light')"
+        >
+          {{ 'THEME.LIGHT' | translate }}
+        </button>
+        <button
+          type="button"
+          class="segmented__button"
+          [ngClass]="{ 'is-active': themeService.themeMode() === 'dark' }"
+          (click)="setTheme('dark')"
+        >
+          {{ 'THEME.DARK' | translate }}
+        </button>
+      </div>
+    </div>
+
+    <div class="drawer__footer">
+      @if (authFacade.isLoggedIn()) {
+        <button type="button" class="header__cta drawer__cta" (click)="authFacade.logout(); closeDrawer()">
+          {{ 'DRAWER.LOGOUT' | translate }}
+        </button>
+      } @else {
+        <a routerLink="/auth/login" class="header__cta drawer__cta" (click)="closeDrawer()">
+          {{ 'AUTH.LOGIN' | translate }}
+        </a>
+      }
+    </div>
+  </aside>
+}

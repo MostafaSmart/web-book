@@ -61,6 +61,13 @@ export const routes: Routes = [
           import(
             './features/categories/pages/category-placeholder-page/category-placeholder-page.component'
           ).then((m) => m.CategoryPlaceholderPageComponent)
+      },
+      {
+        path: 'search',
+        loadComponent: () =>
+          import('./features/books/pages/search-page.component').then(
+            (m) => m.SearchPageComponent
+          )
       }
     ]
   },

@@ -5,22 +5,11 @@
   "NAV": {
     "HOME": "Home",
     "NEW": "New",
-    "CATEGORIES": "Categories"
+    "CATEGORIES": "Categories",
+    "SEARCH": "Search"
   },
   "HEADER": {
     "TAGLINE": "Your modern print bookstore"
-  },
-  "DRAWER": {
-    "TITLE": "Menu",
-    "LANGUAGE": "Language",
-    "THEME": "Theme",
-    "LOGOUT": "Log out"
-  },
-  "DRAWER": {
-    "TITLE": "Menu",
-    "LANGUAGE": "Language",
-    "THEME": "Theme",
-    "LOGOUT": "Log out"
   },
   "DRAWER": {
     "TITLE": "Menu",
@@ -117,17 +106,11 @@
       "FAVORITE": "Add to favorites"
     }
   },
-  "CATEGORIES": {
-    "EYEBROW": "Library sections",
-    "TITLE": "Explore categories",
-    "COPY": "Choose the section that matches your taste and jump quickly into the books that belong there.",
-    "EMPTY": "No categories are available right now.",
-    "DETAIL": {
-      "TITLE": "Books for this category are coming soon",
-      "COPY": "This route is ready, and the next step will be showing the books that belong to this category here.",
-      "BACK": "Back to categories",
-      "NOT_FOUND": "This category could not be found."
-    }
+  "BOOK_SORT": {
+    "newest": "Newest",
+    "topRated": "Top rated",
+    "priceLow": "Lowest price",
+    "priceHigh": "Highest price"
   },
   "CATEGORIES": {
     "EYEBROW": "Library sections",
@@ -135,22 +118,32 @@
     "COPY": "Choose the section that matches your taste and jump quickly into the books that belong there.",
     "EMPTY": "No categories are available right now.",
     "DETAIL": {
-      "TITLE": "Books for this category are coming soon",
-      "COPY": "This route is ready, and the next step will be showing the books that belong to this category here.",
+      "EYEBROW": "Category books",
+      "SORT_LABEL": "Sort books by",
+      "EMPTY": "No active books were found in this category yet.",
       "BACK": "Back to categories",
       "NOT_FOUND": "This category could not be found."
     }
   },
-  "CATEGORIES": {
-    "EYEBROW": "Library sections",
-    "TITLE": "Explore categories",
-    "COPY": "Choose the section that matches your taste and jump quickly into the books that belong there.",
-    "EMPTY": "No categories are available right now.",
-    "DETAIL": {
-      "TITLE": "Books for this category are coming soon",
-      "COPY": "This route is ready, and the next step will be showing the books that belong to this category here.",
-      "BACK": "Back to categories",
-      "NOT_FOUND": "This category could not be found."
+  "SEARCH": {
+    "EYEBROW": "Search books",
+    "TITLE": "Find the next book quickly",
+    "COPY": "Use smart suggestions, narrow by category, and sort the final results the way you like.",
+    "PLACEHOLDER": "Search by title...",
+    "ACTION": "Search",
+    "FILTERS": {
+      "TOGGLE": "Filters",
+      "CATEGORY": "Category",
+      "ALL_CATEGORIES": "All categories",
+      "SORT": "Sort",
+      "APPLY": "Apply",
+      "CLOSE": "Close"
+    },
+    "RESULTS": {
+      "TITLE": "Results",
+      "FOR": "Results for",
+      "IDLE": "Start typing and run a search to see matching books here.",
+      "EMPTY": "No matching books were found."
     }
   }
 }

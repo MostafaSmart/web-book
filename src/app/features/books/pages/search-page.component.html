@@ -1,0 +1,120 @@
+<section class="container search-page">
+  <div class="search-hero section-reveal">
+    <div class="search-hero__copy">
+      <span class="eyebrow">{{ 'SEARCH.EYEBROW' | translate }}</span>
+      <h1>{{ 'SEARCH.TITLE' | translate }}</h1>
+      <p>{{ 'SEARCH.COPY' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="search-shell">
+    <form class="search-form section-reveal" (ngSubmit)="submitSearch()" [formGroup]="form">
+      <div class="search-input-wrap">
+        <input
+          type="search"
+          formControlName="term"
+          class="search-input"
+          [placeholder]="'SEARCH.PLACEHOLDER' | translate"
+          (focus)="onSearchFocus()"
+        />
+
+        <button type="submit" class="btn btn--primary search-submit" [disabled]="searching()">
+          {{ 'SEARCH.ACTION' | translate }}
+        </button>
+
+        <button type="button" class="filter-toggle" (click)="toggleFilters()">
+          {{ 'SEARCH.FILTERS.TOGGLE' | translate }}
+        </button>
+
+        @if (suggestionsLoading()) {
+          <div class="suggestions-card">
+            <p>{{ 'COMMON.LOADING' | translate }}</p>
+          </div>
+        } @else if (suggestions().length) {
+          <div class="suggestions-card">
+            @for (suggestion of suggestions(); track suggestion.id) {
+              <button type="button" class="suggestion-item" (click)="chooseSuggestion(suggestion)">
+                <img [src]="suggestion.coverImage" [alt]="suggestion.title" />
+                <span>
+                  <strong>{{ suggestion.title }}</strong>
+                  <small>{{ suggestion.author }}</small>
+                </span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      @if (filtersOpen()) {
+        <div class="filters-card section-reveal">
+          <div class="field">
+            <label for="categoryId">{{ 'SEARCH.FILTERS.CATEGORY' | translate }}</label>
+            <select id="categoryId" formControlName="categoryId">
+              <option value="">{{ 'SEARCH.FILTERS.ALL_CATEGORIES' | translate }}</option>
+              @for (category of categories(); track trackCategory($index, category)) {
+                <option [value]="category.id">{{ category.name }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="sort">{{ 'SEARCH.FILTERS.SORT' | translate }}</label>
+            <select id="sort" formControlName="sort">
+              @for (sort of availableSorts; track sort) {
+                <option [value]="sort">{{ ('BOOK_SORT.' + sort) | translate }}</option>
+              }
+            </select>
+          </div>
+
+          <div class="filters-card__actions">
+            <button type="button" class="btn btn--ghost" (click)="toggleFilters()">
+              {{ 'SEARCH.FILTERS.CLOSE' | translate }}
+            </button>
+            <button type="button" class="btn btn--primary" (click)="applyFilters()">
+              {{ 'SEARCH.FILTERS.APPLY' | translate }}
+            </button>
+          </div>
+        </div>
+      }
+    </form>
+
+    <div class="results-panel section-reveal">
+      <div class="results-panel__header">
+        <strong>{{ 'SEARCH.RESULTS.TITLE' | translate }}</strong>
+        @if (hasSearched()) {
+          <span>{{ 'SEARCH.RESULTS.FOR' | translate }} "{{ executedTerm() }}"</span>
+        }
+      </div>
+
+      @if (loadingCategories()) {
+        <p>{{ 'COMMON.LOADING' | translate }}</p>
+      } @else if (!hasSearched()) {
+        <div class="empty-state">
+          <p>{{ 'SEARCH.RESULTS.IDLE' | translate }}</p>
+        </div>
+      } @else if (searching()) {
+        <p>{{ 'COMMON.LOADING' | translate }}</p>
+      } @else if (!results().length) {
+        <div class="empty-state">
+          <p>{{ 'SEARCH.RESULTS.EMPTY' | translate }}</p>
+        </div>
+      } @else {
+        <div class="books-grid stagger-grid">
+          @for (book of results(); track book.id) {
+            <a class="book-card" [routerLink]="['/books', book.id]">
+              <img [src]="book.coverImage" [alt]="book.title" />
+              <div class="book-card__body">
+                <h3>{{ book.title }}</h3>
+                <p>{{ book.author }}</p>
+                <div class="book-card__meta">
+                  <strong>{{ book.price }} {{ book.currency }}</strong>
+                  <span>&#9733; {{ book.rating }}</span>
+                </div>
+              </div>
+            </a>
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -21,13 +21,15 @@ export class SiteHeaderComponent {
   readonly languageService = inject(LanguageService);
   readonly themeService = inject(ThemeService);
   readonly drawerOpen = signal(false);
+  readonly isMobileViewport = signal(window.innerWidth <= this.mobileBreakpoint);
   readonly currentLogo = computed(() =>
     this.themeService.resolvedTheme() === 'dark' ? '/brand/logo_dark.png' : '/brand/logo_lite.png'
   );
   readonly navigationItems = [
     { key: 'NAV.HOME', link: '/', fragment: undefined },
     { key: 'NAV.NEW', link: '/books/recent', fragment: undefined },
-    { key: 'NAV.CATEGORIES', link: '/categories', fragment: undefined }
+    { key: 'NAV.CATEGORIES', link: '/categories', fragment: undefined },
+    { key: 'NAV.SEARCH', link: '/search', fragment: undefined }
   ];
 
   setLanguage(language: AppLanguage) {
@@ -55,7 +57,10 @@ export class SiteHeaderComponent {
 
   @HostListener('window:resize')
   onResize() {
-    if (window.innerWidth > this.mobileBreakpoint && this.drawerOpen()) {
+    const isMobile = window.innerWidth <= this.mobileBreakpoint;
+    this.isMobileViewport.set(isMobile);
+
+    if (!isMobile && this.drawerOpen()) {
       this.closeDrawer();
     }
   }
