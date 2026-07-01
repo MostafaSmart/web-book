@@ -16,10 +16,14 @@ const STATIC_SERVICE_KEYS = ['HOME.SERVICES.CURATED', 'HOME.SERVICES.SHIPPING', 
 export class HomePageComponent {
   private readonly homeRepository = inject(HomeRepository);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly heroTransitionDuration = 520;
   readonly languageService = inject(LanguageService);
   readonly loading = signal(true);
   readonly content = signal<HomeContent | null>(null);
   readonly activeBannerIndex = signal(0);
+  readonly previousBannerIndex = signal<number | null>(null);
+  readonly loadedBannerIndexes = signal<number[]>([0]);
+  readonly isTransitioning = signal(false);
   readonly activeBanner = computed(() => {
     const banners = this.content()?.banners ?? [];
     return banners[this.activeBannerIndex()] ?? null;
@@ -32,6 +36,15 @@ export class HomePageComponent {
 
     return this.languageService.language() === 'ar' ? banner.textAr : banner.textEn;
   });
+  readonly localizedFeatures = computed(() => {
+    const features = this.content()?.features;
+
+    if (!features) {
+      return [];
+    }
+
+    return this.languageService.language() === 'ar' ? features.ar : features.en;
+  });
   readonly serviceKeys = STATIC_SERVICE_KEYS;
 
   constructor() {
@@ -39,10 +52,34 @@ export class HomePageComponent {
     const intervalId = window.setInterval(() => {
       const banners = this.content()?.banners ?? [];
       if (banners.length > 1) {
-        this.activeBannerIndex.set((this.activeBannerIndex() + 1) % banners.length);
+        void this.setActiveBanner((this.activeBannerIndex() + 1) % banners.length);
       }
     }, 5000);
     this.destroyRef.onDestroy(() => window.clearInterval(intervalId));
+  }
+
+  isBannerLoaded(index: number) {
+    return this.loadedBannerIndexes().includes(index);
+  }
+
+  async setActiveBanner(index: number) {
+    const banners = this.content()?.banners ?? [];
+
+    if (!banners.length || index === this.activeBannerIndex() || this.isTransitioning()) {
+      return;
+    }
+
+    if (!this.isBannerLoaded(index)) {
+      this.loadedBannerIndexes.set([...this.loadedBannerIndexes(), index]);
+    }
+
+    this.previousBannerIndex.set(this.activeBannerIndex());
+    this.activeBannerIndex.set(index);
+    this.isTransitioning.set(true);
+    window.setTimeout(() => {
+      this.previousBannerIndex.set(null);
+      this.isTransitioning.set(false);
+    }, this.heroTransitionDuration);
   }
 
   private async loadContent() {
@@ -51,6 +88,9 @@ export class HomePageComponent {
     try {
       const content = await this.homeRepository.getHomeContent();
       this.content.set(content);
+      this.activeBannerIndex.set(0);
+      this.previousBannerIndex.set(null);
+      this.loadedBannerIndexes.set([0]);
     } finally {
       this.loading.set(false);
     }

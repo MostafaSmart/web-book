@@ -1,9 +1,61 @@
-<footer class="footer">
-  <div class="container footer__inner">
-    <div>
-      <strong>Novara Book</strong>
-      <p>{{ 'FOOTER.COPY' | translate }}</p>
+@if (contactInfo(); as info) {
+  <footer class="footer">
+    <div class="container footer__inner">
+
+      <div class="footer__brand">
+        <span class="eyebrow">{{ 'HOME.CONTACT.EYEBROW' | translate }}</span>
+        <strong>{{ info.about[languageService.language()] }}</strong>
+        <p>{{ 'FOOTER.COPY' | translate }}</p>
+      </div>
+
+      <div class="footer__contacts">
+        <a [href]="'tel:' + info.phone" class="footer__link" aria-label="Phone">
+          <i class="fas fa-phone"></i>
+        </a>
+
+        <a
+          [href]="info.whatsapp.startsWith('http') ? info.whatsapp : 'https://wa.me/' + info.whatsapp"
+          target="_blank"
+          rel="noopener"
+          class="footer__link"
+          aria-label="WhatsApp"
+        >
+          <i class="fab fa-whatsapp"></i>
+        </a>
+
+        <a
+          [href]="info.instagram"
+          target="_blank"
+          rel="noopener"
+          class="footer__link"
+          aria-label="Instagram"
+        >
+          <i class="fab fa-instagram"></i>
+        </a>
+
+        <a
+          [href]="info.facebook"
+          target="_blank"
+          rel="noopener"
+          class="footer__link"
+          aria-label="Facebook"
+        >
+          <i class="fab fa-facebook-f"></i>
+        </a>
+
+        <a
+          [href]="info.website"
+          target="_blank"
+          rel="noopener"
+          class="footer__link"
+          aria-label="Website"
+        >
+          <i class="fas fa-globe"></i>
+        </a>
+
+      </div>
+
+      <small class="footer__copyright">{{ currentYear }} © Novara Book Store</small>
     </div>
-    <small>{{ currentYear }} © Novara Book Store</small>
-  </div>
-</footer>
+  </footer>
+}

@@ -91,6 +91,8 @@ p {
 .eyebrow {
   display: inline-flex;
   padding: 0.45rem 0.9rem;
+  margin-bottom: 1.5rem;
+
   border-radius: var(--radius-pill);
   border: 1px solid color-mix(in srgb, var(--brand) 22%, transparent);
   background: color-mix(in srgb, var(--brand) 11%, transparent);

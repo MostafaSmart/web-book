@@ -1,5 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageService } from '../../../core/services/language.service';
+import { ContactInfo } from '../../models/contact-info.model';
 
 @Component({
   selector: 'app-site-footer',
@@ -9,4 +11,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 })
 export class SiteFooterComponent {
   readonly currentYear = new Date().getFullYear();
+  readonly contactInfo = input<ContactInfo | null>(null);
+  readonly languageService = inject(LanguageService);
 }
