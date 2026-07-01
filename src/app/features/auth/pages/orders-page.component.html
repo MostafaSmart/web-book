@@ -1,0 +1,17 @@
+<section class="container orders-page">
+  <div class="orders-card section-reveal">
+    <span class="eyebrow">{{ text('الطلبات', 'Orders') }}</span>
+    <h1>{{ text('إدارة الطلبات قريباً', 'Order management is coming soon') }}</h1>
+    <p>
+      {{
+        text(
+          'نجهز حالياً تجربة الطلبات والتتبع بشكل متكامل. يمكنك الآن متابعة الكتب المفضلة وتحديث بيانات حسابك.',
+          'We are preparing a polished orders and tracking experience. For now, you can manage favorites and update your account details.'
+        )
+      }}
+    </p>
+    <a routerLink="/books/recent" class="orders-card__action">
+      {{ text('تصفح الكتب', 'Browse books') }}
+    </a>
+  </div>
+</section>

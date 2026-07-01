@@ -21,7 +21,9 @@ export class SiteHeaderComponent {
   readonly languageService = inject(LanguageService);
   readonly themeService = inject(ThemeService);
   readonly drawerOpen = signal(false);
+  readonly profileMenuOpen = signal(false);
   readonly isMobileViewport = signal(window.innerWidth <= this.mobileBreakpoint);
+  readonly isArabic = computed(() => this.languageService.language() === 'ar');
   readonly currentLogo = computed(() =>
     this.themeService.resolvedTheme() === 'dark' ? '/brand/logo_dark.png' : '/brand/logo_lite.png'
   );
@@ -40,6 +42,18 @@ export class SiteHeaderComponent {
     this.themeService.setTheme(mode);
   }
 
+  userLabel(arabic: string, english: string) {
+    return this.isArabic() ? arabic : english;
+  }
+
+  toggleProfileMenu() {
+    this.profileMenuOpen.update((value) => !value);
+  }
+
+  closeProfileMenu() {
+    this.profileMenuOpen.set(false);
+  }
+
   toggleDrawer() {
     this.drawerOpen.update((value) => !value);
     this.document.body.style.overflow = this.drawerOpen() ? 'hidden' : '';
@@ -47,12 +61,33 @@ export class SiteHeaderComponent {
 
   closeDrawer() {
     this.drawerOpen.set(false);
+    this.closeProfileMenu();
     this.document.body.style.overflow = '';
+  }
+
+  async handleLogout() {
+    this.closeDrawer();
+    this.closeProfileMenu();
+    await this.authFacade.logout();
   }
 
   @HostListener('document:keydown.escape')
   onEscape() {
     this.closeDrawer();
+    this.closeProfileMenu();
+  }
+
+  @HostListener('document:click', ['$event'])
+  onDocumentClick(event: MouseEvent) {
+    const target = event.target;
+
+    if (!(target instanceof HTMLElement)) {
+      return;
+    }
+
+    if (!target.closest('.profile-menu')) {
+      this.closeProfileMenu();
+    }
   }
 
   @HostListener('window:resize')
@@ -62,6 +97,10 @@ export class SiteHeaderComponent {
 
     if (!isMobile && this.drawerOpen()) {
       this.closeDrawer();
+    }
+
+    if (isMobile) {
+      this.closeProfileMenu();
     }
   }
 }

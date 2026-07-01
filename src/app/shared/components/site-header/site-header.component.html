@@ -56,15 +56,39 @@
       </div>
 
       @if (authFacade.isLoggedIn()) {
-        <button type="button" class="profile-chip" (click)="authFacade.logout()">
-          @if (authFacade.firebaseUser()?.photoURL; as photoUrl) {
-            <img [src]="photoUrl" class="profile-chip__avatar" alt="User avatar" />
-          } @else {
-            <span class="profile-chip__placeholder">
-              {{ authFacade.appUser()?.fullName?.charAt(0) || authFacade.firebaseUser()?.displayName?.charAt(0) }}
-            </span>
+        <div class="profile-menu">
+          <button
+            type="button"
+            class="profile-chip"
+            (click)="toggleProfileMenu()"
+            [attr.aria-expanded]="profileMenuOpen()"
+          >
+            @if (authFacade.firebaseUser()?.photoURL; as photoUrl) {
+              <img [src]="photoUrl" class="profile-chip__avatar" alt="User avatar" />
+            } @else {
+              <span class="profile-chip__placeholder">
+                {{ authFacade.appUser()?.fullName?.charAt(0) || authFacade.firebaseUser()?.displayName?.charAt(0) }}
+              </span>
+            }
+          </button>
+
+          @if (profileMenuOpen()) {
+            <div class="profile-menu__panel">
+              <a routerLink="/favorites" class="profile-menu__item" (click)="closeProfileMenu()">
+                {{ userLabel('مفضلتي', 'Favorites') }}
+              </a>
+              <a routerLink="/orders" class="profile-menu__item" (click)="closeProfileMenu()">
+                {{ userLabel('طلباتي', 'Orders') }}
+              </a>
+              <a routerLink="/account" class="profile-menu__item" (click)="closeProfileMenu()">
+                {{ userLabel('حسابي', 'My account') }}
+              </a>
+              <button type="button" class="profile-menu__item is-danger" (click)="handleLogout()">
+                {{ userLabel('تسجيل الخروج', 'Log out') }}
+              </button>
+            </div>
           }
-        </button>
+        </div>
       } @else {
         <a routerLink="/auth/login" class="header__cta">
           {{ 'AUTH.LOGIN' | translate }}
@@ -104,6 +128,21 @@
         >
           {{ item.key | translate }}
         </a>
+      }
+
+      @if (authFacade.isLoggedIn()) {
+        <div class="drawer__account">
+          <span class="drawer__account-title">{{ userLabel('الحساب', 'Account') }}</span>
+          <a routerLink="/favorites" class="drawer__link" (click)="closeDrawer()">
+            {{ userLabel('مفضلتي', 'Favorites') }}
+          </a>
+          <a routerLink="/orders" class="drawer__link" (click)="closeDrawer()">
+            {{ userLabel('طلباتي', 'Orders') }}
+          </a>
+          <a routerLink="/account" class="drawer__link" (click)="closeDrawer()">
+            {{ userLabel('حسابي', 'My account') }}
+          </a>
+        </div>
       }
     </nav>
 
@@ -153,8 +192,8 @@
 
     <div class="drawer__footer">
       @if (authFacade.isLoggedIn()) {
-        <button type="button" class="header__cta drawer__cta" (click)="authFacade.logout(); closeDrawer()">
-          {{ 'DRAWER.LOGOUT' | translate }}
+        <button type="button" class="header__cta drawer__cta" (click)="handleLogout()">
+          {{ userLabel('تسجيل الخروج', 'Log out') }}
         </button>
       } @else {
         <a routerLink="/auth/login" class="header__cta drawer__cta" (click)="closeDrawer()">

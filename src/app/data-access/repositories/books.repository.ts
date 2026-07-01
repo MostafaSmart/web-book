@@ -4,6 +4,7 @@ import {
   QueryDocumentSnapshot,
   collection,
   doc,
+  documentId,
   endAt,
   getDoc,
   getDocs,
@@ -76,6 +77,33 @@ export class BooksRepository {
   async getBookById(bookId: string): Promise<BookDetails | null> {
     const snapshot = await getDoc(doc(this.firestore, 'books', bookId));
     return snapshot.exists() ? mapBookDetails(snapshot.id, snapshot.data()) : null;
+  }
+
+  async getBooksByIds(ids: string[]): Promise<BookListItem[]> {
+    if (!ids.length) {
+      return [];
+    }
+
+    const chunks = Array.from({ length: Math.ceil(ids.length / 10) }, (_, index) =>
+      ids.slice(index * 10, index * 10 + 10)
+    );
+    const snapshots = await Promise.all(
+      chunks.map((chunk) =>
+        getDocs(
+          query(
+            collection(this.firestore, 'books'),
+            where(documentId(), 'in', chunk),
+            where('status', '==', 'active')
+          )
+        )
+      )
+    );
+    const allBooks = snapshots
+      .flatMap((snapshot) => snapshot.docs)
+      .map((item) => mapBookListItem(item.id, item.data()));
+    const byId = new Map(allBooks.map((item) => [item.id, item]));
+
+    return ids.map((id) => byId.get(id)).filter((item): item is BookListItem => Boolean(item));
   }
 
   async searchBookSuggestions(term: string, categoryId = ''): Promise<SearchSuggestion[]> {

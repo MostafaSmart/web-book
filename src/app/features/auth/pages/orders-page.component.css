@@ -1,0 +1,38 @@
+.orders-page {
+  padding-block: 3rem;
+}
+
+.orders-card {
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at top right, color-mix(in srgb, var(--brand) 16%, transparent), transparent 36%),
+    var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.orders-card h1 {
+  margin: 0.45rem 0 0.8rem;
+}
+
+.orders-card p {
+  max-width: 42rem;
+  color: var(--muted);
+}
+
+.orders-card__action {
+  display: inline-flex;
+  margin-top: 1.4rem;
+  padding: 0.85rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  color: white;
+  text-decoration: none;
+}
+
+@media (max-width: 640px) {
+  .orders-card {
+    padding: 1.25rem;
+  }
+}

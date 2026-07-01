@@ -43,7 +43,16 @@
           </label>
           <div class="purchase-box__actions">
             <button type="button" class="btn btn--primary">{{ 'BOOKS.DETAILS.ORDER' | translate }}</button>
-            <button type="button" class="btn btn--ghost">{{ 'BOOKS.DETAILS.FAVORITE' | translate }}</button>
+            <button
+              type="button"
+              class="favorite-button"
+              [class.is-active]="isFavorite()"
+              [disabled]="favoriteLoading()"
+              (click)="toggleFavorite()"
+            >
+              <span class="favorite-button__icon">{{ isFavorite() ? '♥' : '♡' }}</span>
+              <span>{{ favoriteLabel() }}</span>
+            </button>
           </div>
         </div>
       </div>

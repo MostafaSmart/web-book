@@ -110,6 +110,10 @@
   background: linear-gradient(135deg, var(--brand), var(--brand-strong));
 }
 
+.profile-menu {
+  position: relative;
+}
+
 .profile-chip {
   width: 2.9rem;
   height: 2.9rem;
@@ -135,6 +139,45 @@
   place-items: center;
   font-weight: 700;
   color: var(--brand);
+}
+
+.profile-menu__panel {
+  position: absolute;
+  top: calc(100% + 0.75rem);
+  inset-inline-end: 0;
+  min-width: 13rem;
+  padding: 0.45rem;
+  display: grid;
+  gap: 0.2rem;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  box-shadow: var(--shadow);
+  z-index: 24;
+  animation: fade-in 180ms ease both;
+}
+
+.profile-menu__item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  color: var(--text);
+  text-decoration: none;
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  font: inherit;
+  transition: background 180ms ease, color 180ms ease, transform 180ms ease;
+}
+
+.profile-menu__item:hover {
+  background: var(--surface-raised);
+  transform: translateY(-1px);
+}
+
+.profile-menu__item.is-danger {
+  color: #d35f5f;
 }
 
 .menu-toggle {
@@ -224,6 +267,19 @@ html[dir='ltr'] .drawer {
 .drawer__nav {
   display: grid;
   gap: 0.5rem;
+}
+
+.drawer__account {
+  margin-top: 0.6rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+}
+
+.drawer__account-title {
+  display: block;
+  margin-bottom: 0.6rem;
+  color: var(--muted);
+  font-size: 0.9rem;
 }
 
 .drawer__link {

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authEntryGuard } from './features/auth/guards/auth-entry.guard';
 import { completeProfileGuard } from './features/auth/guards/complete-profile.guard';
+import { authRequiredGuard } from './features/auth/guards/auth-required.guard';
 
 export const routes: Routes = [
   {
@@ -67,6 +68,30 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/books/pages/search-page.component').then(
             (m) => m.SearchPageComponent
+          )
+      },
+      {
+        path: 'favorites',
+        canActivate: [authRequiredGuard],
+        loadComponent: () =>
+          import('./features/books/pages/favorites-page.component').then(
+            (m) => m.FavoritesPageComponent
+          )
+      },
+      {
+        path: 'account',
+        canActivate: [authRequiredGuard],
+        loadComponent: () =>
+          import('./features/auth/pages/account-page.component').then(
+            (m) => m.AccountPageComponent
+          )
+      },
+      {
+        path: 'orders',
+        canActivate: [authRequiredGuard],
+        loadComponent: () =>
+          import('./features/auth/pages/orders-page.component').then(
+            (m) => m.OrdersPageComponent
           )
       }
     ]

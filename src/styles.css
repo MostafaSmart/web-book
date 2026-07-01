@@ -87,6 +87,9 @@ p {
   width: min(1180px, calc(100% - 2rem));
   margin-inline: auto;
 }
+.container2 {
+  margin-inline: auto;
+}
 
 .eyebrow {
   display: inline-flex;

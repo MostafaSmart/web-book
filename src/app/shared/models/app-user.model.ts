@@ -6,6 +6,7 @@ export interface AppUser {
   phone: string;
   photoUrl: string;
   fcmToken: string;
+  favorite: string[];
   isGuest: boolean;
   profileComplete: boolean;
   createdAt: Date | null;

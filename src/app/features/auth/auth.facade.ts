@@ -29,6 +29,7 @@ export class AuthFacade {
   readonly errorMessage = signal<string | null>(null);
   readonly isLoggedIn = computed(() => !!this.firebaseUser());
   readonly isProfileComplete = computed(() => !!this.appUser()?.profileComplete);
+  readonly favoriteIds = computed(() => this.appUser()?.favorite ?? []);
 
   constructor() {
     this.initializationPromise = new Promise<void>((resolve) => {
@@ -95,6 +96,49 @@ export class AuthFacade {
       await this.router.navigate(['/']);
     } catch {
       this.errorMessage.set('AUTH.COMPLETE_PROFILE.ERROR');
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  async toggleFavorite(bookId: string) {
+    const authUser = this.firebaseUser();
+    const profile = this.appUser();
+
+    if (!authUser || !profile) {
+      throw new Error('user-not-logged-in');
+    }
+
+    const isFavorite = profile.favorite.includes(bookId);
+    await this.usersRepository.toggleFavorite(authUser.uid, bookId, isFavorite);
+    this.appUser.set({
+      ...profile,
+      favorite: isFavorite
+        ? profile.favorite.filter((item) => item !== bookId)
+        : [...profile.favorite, bookId],
+      updatedAt: new Date()
+    });
+  }
+
+  async updateAccount(formValue: UserProfileFormValue) {
+    const authUser = this.firebaseUser();
+    const profile = this.appUser();
+
+    if (!authUser || !profile) {
+      throw new Error('user-not-logged-in');
+    }
+
+    this.loading.set(true);
+    this.errorMessage.set(null);
+
+    try {
+      await this.usersRepository.updateProfile(authUser.uid, formValue);
+      this.appUser.set({
+        ...profile,
+        fullName: formValue.fullName,
+        phone: formValue.phone,
+        updatedAt: new Date()
+      });
     } finally {
       this.loading.set(false);
     }

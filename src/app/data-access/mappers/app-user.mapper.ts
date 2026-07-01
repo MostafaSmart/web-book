@@ -11,6 +11,9 @@ export function mapAppUser(uid: string, data: DocumentData): AppUser {
     phone: String(data['phone'] ?? ''),
     photoUrl: String(data['photoUrl'] ?? ''),
     fcmToken: String(data['fcmToken'] ?? ''),
+    favorite: Array.isArray(data['favorite'])
+      ? data['favorite'].map((item: unknown) => String(item)).filter(Boolean)
+      : [],
     isGuest: Boolean(data['isGuest']),
     profileComplete: Boolean(data['profileComplete']),
     createdAt: coerceFirestoreDate(data['createdAt']),
