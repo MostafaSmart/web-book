@@ -9,40 +9,53 @@
 
   <div class="search-shell">
     <form class="search-form section-reveal" (ngSubmit)="submitSearch()" [formGroup]="form">
+      <div class="search-form__head">
+        <div>
+          <strong>{{ 'SEARCH.RESULTS.TITLE' | translate }}</strong>
+          <p>{{ 'SEARCH.COPY' | translate }}</p>
+        </div>
+
+        <button type="button" class="filter-toggle filter-toggle--head" (click)="toggleFilters()">
+          {{ 'SEARCH.FILTERS.TOGGLE' | translate }}
+        </button>
+      </div>
+
       <div class="search-input-wrap">
-        <input
-          type="search"
-          formControlName="term"
-          class="search-input"
-          [placeholder]="'SEARCH.PLACEHOLDER' | translate"
-          (focus)="onSearchFocus()"
-        />
+        <div class="search-field">
+          <input
+            type="search"
+            formControlName="term"
+            class="search-input"
+            [placeholder]="'SEARCH.PLACEHOLDER' | translate"
+            (focus)="onSearchFocus()"
+          />
+
+          @if (suggestionsLoading()) {
+            <div class="suggestions-card">
+              <p>{{ 'COMMON.LOADING' | translate }}</p>
+            </div>
+          } @else if (suggestions().length) {
+            <div class="suggestions-card">
+              @for (suggestion of suggestions(); track suggestion.id) {
+                <button type="button" class="suggestion-item" (click)="chooseSuggestion(suggestion)">
+                  <img [src]="suggestion.coverImage" [alt]="suggestion.title" />
+                  <span>
+                    <strong>{{ suggestion.title }}</strong>
+                    <small>{{ suggestion.author }}</small>
+                  </span>
+                </button>
+              }
+            </div>
+          }
+        </div>
 
         <button type="submit" class="btn btn--primary search-submit" [disabled]="searching()">
           {{ 'SEARCH.ACTION' | translate }}
         </button>
 
-        <button type="button" class="filter-toggle" (click)="toggleFilters()">
+        <button type="button" class="filter-toggle filter-toggle--mobile" (click)="toggleFilters()">
           {{ 'SEARCH.FILTERS.TOGGLE' | translate }}
         </button>
-
-        @if (suggestionsLoading()) {
-          <div class="suggestions-card">
-            <p>{{ 'COMMON.LOADING' | translate }}</p>
-          </div>
-        } @else if (suggestions().length) {
-          <div class="suggestions-card">
-            @for (suggestion of suggestions(); track suggestion.id) {
-              <button type="button" class="suggestion-item" (click)="chooseSuggestion(suggestion)">
-                <img [src]="suggestion.coverImage" [alt]="suggestion.title" />
-                <span>
-                  <strong>{{ suggestion.title }}</strong>
-                  <small>{{ suggestion.author }}</small>
-                </span>
-              </button>
-            }
-          </div>
-        }
       </div>
 
       @if (filtersOpen()) {
@@ -80,9 +93,20 @@
 
     <div class="results-panel section-reveal">
       <div class="results-panel__header">
-        <strong>{{ 'SEARCH.RESULTS.TITLE' | translate }}</strong>
+        <div>
+          <strong>{{ 'SEARCH.RESULTS.TITLE' | translate }}</strong>
+          @if (hasSearched()) {
+            <span>{{ 'SEARCH.RESULTS.FOR' | translate }} "{{ executedTerm() }}"</span>
+          }
+        </div>
+
         @if (hasSearched()) {
-          <span>{{ 'SEARCH.RESULTS.FOR' | translate }} "{{ executedTerm() }}"</span>
+          <div class="results-chips">
+            @if (selectedCategoryName()) {
+              <span class="results-chip">{{ selectedCategoryName() }}</span>
+            }
+            <span class="results-chip">{{ ('BOOK_SORT.' + form.controls.sort.getRawValue()) | translate }}</span>
+          </div>
         }
       </div>
 

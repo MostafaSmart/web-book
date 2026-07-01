@@ -35,6 +35,10 @@ export class SearchPageComponent {
   readonly availableSorts: BookSortOption[] = ['newest', 'topRated', 'priceLow', 'priceHigh'];
   readonly results = computed(() => sortBooksByOption(this.rawResults(), this.form.controls.sort.getRawValue()));
   readonly hasSearched = computed(() => this.executedTerm().length >= 2);
+  readonly selectedCategoryName = computed(() => {
+    const categoryId = this.form.controls.categoryId.getRawValue();
+    return this.categories().find((category) => category.id === categoryId)?.name ?? '';
+  });
   readonly form = this.formBuilder.nonNullable.group({
     term: '',
     categoryId: '',
