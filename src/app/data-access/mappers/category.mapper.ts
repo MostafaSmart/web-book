@@ -7,6 +7,7 @@ export function mapCategory(id: string, data: DocumentData): Category {
     name: String(data['name'] ?? ''),
     description: String(data['description'] ?? ''),
     imageUrl: String(data['imageUrl'] ?? ''),
+    homeOrder: Number(data['homeOrder'] ?? 0),
     sortOrder: Number(data['sortOrder'] ?? 0),
     active: Boolean(data['active'])
   };

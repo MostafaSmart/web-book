@@ -3,6 +3,7 @@ export interface Category {
   name: string;
   description: string;
   imageUrl: string;
+  homeOrder: number;
   sortOrder: number;
   active: boolean;
 }

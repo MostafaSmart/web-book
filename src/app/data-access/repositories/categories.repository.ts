@@ -16,6 +16,19 @@ export class CategoriesRepository {
     return snapshot.docs.map((item) => mapCategory(item.id, item.data()));
   }
 
+  async getHomeCategories(): Promise<Category[]> {
+    const snapshot = await getDocs(
+      query(
+        collection(this.firestore, 'categories'),
+        where('active', '==', true),
+        where('homeOrder', '>', 0),
+        orderBy('homeOrder', 'asc')
+      )
+    );
+
+    return snapshot.docs.map((item) => mapCategory(item.id, item.data()));
+  }
+
   async getCategoryById(categoryId: string): Promise<Category | null> {
     const snapshot = await getDoc(doc(this.firestore, 'categories', categoryId));
     return snapshot.exists() ? mapCategory(snapshot.id, snapshot.data()) : null;

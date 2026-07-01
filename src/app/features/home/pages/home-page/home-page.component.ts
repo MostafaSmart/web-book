@@ -2,10 +2,10 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/services/language.service';
+import { CategoriesRepository } from '../../../../data-access/repositories/categories.repository';
 import { HomeRepository } from '../../../../data-access/repositories/home.repository';
+import { Category } from '../../../../shared/models/category.model';
 import { HomeContent } from '../../../../shared/models/home-content.model';
-
-const STATIC_SERVICE_KEYS = ['HOME.SERVICES.CURATED', 'HOME.SERVICES.SHIPPING', 'HOME.SERVICES.SUPPORT'];
 
 @Component({
   selector: 'app-home-page',
@@ -15,11 +15,13 @@ const STATIC_SERVICE_KEYS = ['HOME.SERVICES.CURATED', 'HOME.SERVICES.SHIPPING', 
 })
 export class HomePageComponent {
   private readonly homeRepository = inject(HomeRepository);
+  private readonly categoriesRepository = inject(CategoriesRepository);
   private readonly destroyRef = inject(DestroyRef);
   private readonly heroTransitionDuration = 520;
   readonly languageService = inject(LanguageService);
   readonly loading = signal(true);
   readonly content = signal<HomeContent | null>(null);
+  readonly homeCategories = signal<Category[]>([]);
   readonly activeBannerIndex = signal(0);
   readonly previousBannerIndex = signal<number | null>(null);
   readonly loadedBannerIndexes = signal<number[]>([0]);
@@ -45,8 +47,6 @@ export class HomePageComponent {
 
     return this.languageService.language() === 'ar' ? features.ar : features.en;
   });
-  readonly serviceKeys = STATIC_SERVICE_KEYS;
-
   constructor() {
     void this.loadContent();
     const intervalId = window.setInterval(() => {
@@ -86,8 +86,12 @@ export class HomePageComponent {
     this.loading.set(true);
 
     try {
-      const content = await this.homeRepository.getHomeContent();
+      const [content, categories] = await Promise.all([
+        this.homeRepository.getHomeContent(),
+        this.categoriesRepository.getHomeCategories()
+      ]);
       this.content.set(content);
+      this.homeCategories.set(categories);
       this.activeBannerIndex.set(0);
       this.previousBannerIndex.set(null);
       this.loadedBannerIndexes.set([0]);

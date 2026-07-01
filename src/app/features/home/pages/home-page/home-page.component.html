@@ -11,16 +11,6 @@
 {
   <section class="hero section-reveal">
     <div class="container hero__grid">
-      <div class="hero__content section-reveal" [class.is-transitioning]="isTransitioning()">
-        <span class="eyebrow">{{ 'HOME.EYEBROW' | translate }}</span>
-        <h1>{{ activeBannerText() || ('HOME.DEFAULT_HEADLINE' | translate) }}</h1>
-        <p>{{ 'HOME.HERO_COPY' | translate }}</p>
-        <div class="hero__actions">
-          <a routerLink="/books/recent" class="btn btn--primary">{{ 'HOME.BROWSE_NOW' | translate }}</a>
-          <a href="#features" class="btn btn--ghost">{{ 'HOME.LEARN_MORE' | translate }}</a>
-        </div>
-      </div>
-
       <div class="hero__visual section-reveal" [class.is-transitioning]="isTransitioning()">
         <div class="hero__slides">
           @for (banner of homeContent.banners; track banner.id; let index = $index) {
@@ -52,13 +42,53 @@
           }
         </div>
       </div>
+
+      <div class="hero__content section-reveal" [class.is-transitioning]="isTransitioning()">
+        <div class="hero__content-panel">
+          <span class="eyebrow">{{ 'HOME.EYEBROW' | translate }}</span>
+          <h1>{{ activeBannerText() || ('HOME.DEFAULT_HEADLINE' | translate) }}</h1>
+          <p>{{ 'HOME.HERO_COPY' | translate }}</p>
+          <div class="hero__actions">
+            <a routerLink="/books/recent" class="btn btn--primary">{{ 'HOME.BROWSE_NOW' | translate }}</a>
+            <a href="#features" class="btn btn--ghost">{{ 'HOME.LEARN_MORE' | translate }}</a>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
+  @if (homeCategories().length) {
+    <section class="container section section-reveal">
+      <div class="section__heading section__heading--centered">
+        <span class="eyebrow">{{ 'CATEGORIES.EYEBROW' | translate }}</span>
+        <h2>{{ 'CATEGORIES.TITLE' | translate }}</h2>
+        <p>{{ 'CATEGORIES.COPY' | translate }}</p>
+      </div>
+
+      <div class="home-categories-grid stagger-grid">
+        @for (category of homeCategories(); track category.id) {
+          <a class="home-category-card" [routerLink]="['/categories', category.id]">
+            @if (category.imageUrl) {
+              <img [src]="category.imageUrl" [alt]="category.name" class="home-category-card__image" />
+            } @else {
+              <div class="home-category-card__placeholder">
+                <span>{{ category.name.charAt(0) }}</span>
+              </div>
+            }
+
+            <div class="home-category-card__body">
+              <h3>{{ category.name }}</h3>
+              <p>{{ category.description }}</p>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+  }
 
 
   <section id="features" class="container section section-reveal">
-    <div class="section__heading">
+    <div class="section__heading section__heading--centered">
       <span class="eyebrow">{{ 'HOME.FEATURES.EYEBROW' | translate }}</span>
 
       <h2>{{ 'HOME.FEATURES.TITLE' | translate }}</h2>
@@ -70,22 +100,4 @@
       }
     </div>
   </section>
-
-  <section class="container section section--split section-reveal">
-    <div>
-      <span class="eyebrow">{{ 'HOME.SERVICES.EYEBROW' | translate }}</span>
-      <h2>{{ 'HOME.SERVICES.TITLE' | translate }}</h2>
-      <p>{{ 'HOME.SERVICES.COPY' | translate }}</p>
-    </div>
-      <div class="service-grid stagger-grid">
-      @for (serviceKey of serviceKeys; track serviceKey) {
-        <article class="service-card">
-          <h3>{{ serviceKey + '.TITLE' | translate }}</h3>
-          <p>{{ serviceKey + '.TEXT' | translate }}</p>
-        </article>
-      }
-    </div>
-  </section>
-
-
 }
