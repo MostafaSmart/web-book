@@ -1,9 +1,11 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
 import { distinctUntilChanged, map } from 'rxjs';
+import { LanguageService } from '../../../../core/services/language.service';
+import { SeoService } from '../../../../core/services/seo.service';
 import { BooksRepository } from '../../../../data-access/repositories/books.repository';
 import { CategoriesRepository } from '../../../../data-access/repositories/categories.repository';
 import { BookListItem } from '../../../../shared/models/book-list-item.model';
@@ -21,6 +23,8 @@ export class CategoryPlaceholderPageComponent {
   private readonly destroyRef = inject(DestroyRef);
   private readonly categoriesRepository = inject(CategoriesRepository);
   private readonly booksRepository = inject(BooksRepository);
+  private readonly seoService = inject(SeoService);
+  readonly languageService = inject(LanguageService);
   readonly category = signal<Category | null>(null);
   readonly books = signal<BookListItem[]>([]);
   readonly loading = signal(true);
@@ -33,6 +37,50 @@ export class CategoryPlaceholderPageComponent {
   readonly headingCopy = computed(() => this.category()?.description ?? '');
 
   constructor() {
+    effect(() => {
+      const language = this.languageService.language();
+      const category = this.category();
+      const missing = this.categoryMissing();
+      const categoryId = this.route.snapshot.paramMap.get('id') ?? '';
+      const isArabic = language === 'ar';
+
+      if (missing) {
+        this.seoService.setPageSeo({
+          title: isArabic ? 'قسم غير موجود | متجر نوفارا بوك' : 'Category Not Found | Novara Book Store',
+          description: isArabic
+            ? 'القسم المطلوب غير متوفر حالياً في متجر نوفارا بوك.'
+            : 'The requested category is not available right now at Novara Book Store.',
+          canonicalPath: categoryId ? `/categories/${categoryId}` : '/categories',
+          language,
+          robots: 'noindex,nofollow'
+        });
+        return;
+      }
+
+      if (!category) {
+        this.seoService.setPageSeo({
+          title: isArabic ? 'تفاصيل القسم | متجر نوفارا بوك' : 'Category Details | Novara Book Store',
+          description: isArabic
+            ? 'تصفح كتب القسم المختار في متجر نوفارا بوك.'
+            : 'Browse books that belong to the selected category at Novara Book Store.',
+          canonicalPath: categoryId ? `/categories/${categoryId}` : '/categories',
+          language
+        });
+        return;
+      }
+
+      this.seoService.setPageSeo({
+        title: isArabic ? `${category.name} | أقسام الكتب | متجر نوفارا بوك` : `${category.name} | Book Category | Novara Book Store`,
+        description: this.seoService.truncateDescription(
+          isArabic
+            ? `${category.description}. تصفح الكتب التابعة لهذا القسم في متجر نوفارا بوك.`
+            : `${category.description}. Browse books in this category at Novara Book Store.`
+        ),
+        canonicalPath: `/categories/${category.id}`,
+        language
+      });
+    });
+
     this.route.paramMap
       .pipe(
         map((params) => params.get('id') ?? ''),

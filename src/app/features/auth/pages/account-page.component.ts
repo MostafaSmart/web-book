@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { LanguageService } from '../../../core/services/language.service';
+import { SeoService } from '../../../core/services/seo.service';
 import { AuthFacade } from '../auth.facade';
 
 @Component({
@@ -11,6 +12,7 @@ import { AuthFacade } from '../auth.facade';
 })
 export class AccountPageComponent {
   private readonly formBuilder = inject(FormBuilder);
+  private readonly seoService = inject(SeoService);
   readonly authFacade = inject(AuthFacade);
   readonly languageService = inject(LanguageService);
   readonly saving = signal(false);
@@ -37,6 +39,22 @@ export class AccountPageComponent {
         },
         { emitEvent: false }
       );
+    });
+
+    effect(() => {
+      const language = this.languageService.language();
+      const isArabic = language === 'ar';
+
+      this.seoService.setPageSeo({
+        title: isArabic ? 'حسابي | متجر نوفارا بوك' : 'My Account | Novara Book Store',
+        description: isArabic
+          ? 'إدارة بيانات حسابك الشخصية في متجر نوفارا بوك.'
+          : 'Manage your personal account details at Novara Book Store.',
+        canonicalPath: '/account',
+        language,
+        robots: 'noindex,nofollow',
+        includeSiteSchemas: false
+      });
     });
   }
 

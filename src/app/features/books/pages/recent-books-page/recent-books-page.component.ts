@@ -1,7 +1,9 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { QueryDocumentSnapshot, DocumentData } from 'firebase/firestore';
+import { LanguageService } from '../../../../core/services/language.service';
+import { SeoService } from '../../../../core/services/seo.service';
 import { BooksRepository } from '../../../../data-access/repositories/books.repository';
 import { BookListItem } from '../../../../shared/models/book-list-item.model';
 
@@ -13,6 +15,8 @@ import { BookListItem } from '../../../../shared/models/book-list-item.model';
 })
 export class RecentBooksPageComponent {
   private readonly booksRepository = inject(BooksRepository);
+  private readonly seoService = inject(SeoService);
+  readonly languageService = inject(LanguageService);
   readonly books = signal<BookListItem[]>([]);
   readonly loading = signal(true);
   readonly loadingMore = signal(false);
@@ -20,6 +24,20 @@ export class RecentBooksPageComponent {
   readonly hasMore = signal(false);
 
   constructor() {
+    effect(() => {
+      const language = this.languageService.language();
+      const isArabic = language === 'ar';
+
+      this.seoService.setPageSeo({
+        title: isArabic ? 'المضافة مؤخراً | متجر نوفارا بوك' : 'Recently Added Books | Novara Book Store',
+        description: isArabic
+          ? 'تصفح أحدث الكتب المضافة إلى متجر نوفارا بوك واكتشف الإصدارات الجديدة والروايات والعناوين المميزة.'
+          : 'Browse the latest books added to Novara Book Store and discover fresh arrivals, standout novels, and new reading picks.',
+        canonicalPath: '/books/recent',
+        language
+      });
+    });
+
     void this.loadBooks();
   }
 

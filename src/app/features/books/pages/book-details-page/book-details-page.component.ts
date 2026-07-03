@@ -1,8 +1,9 @@
 import { SlicePipe } from '@angular/common';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/services/language.service';
+import { SeoService } from '../../../../core/services/seo.service';
 import { BooksRepository } from '../../../../data-access/repositories/books.repository';
 import { BookDetails } from '../../../../shared/models/book-details.model';
 import { AuthFacade } from '../../../auth/auth.facade';
@@ -17,6 +18,7 @@ export class BookDetailsPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly booksRepository = inject(BooksRepository);
+  private readonly seoService = inject(SeoService);
   readonly languageService = inject(LanguageService);
   readonly authFacade = inject(AuthFacade);
   readonly book = signal<BookDetails | null>(null);
@@ -38,6 +40,65 @@ export class BookDetailsPageComponent {
   });
 
   constructor() {
+    effect(() => {
+      const language = this.languageService.language();
+      const book = this.book();
+      const bookId = this.route.snapshot.paramMap.get('id') ?? '';
+      const isArabic = language === 'ar';
+
+      if (!book && !this.loading()) {
+        this.seoService.setPageSeo({
+          title: isArabic ? 'كتاب غير موجود | متجر نوفارا بوك' : 'Book Not Found | Novara Book Store',
+          description: isArabic
+            ? 'الكتاب المطلوب غير متوفر حالياً في متجر نوفارا بوك.'
+            : 'The requested book is not available right now at Novara Book Store.',
+          canonicalPath: bookId ? `/books/${bookId}` : '/books/recent',
+          language,
+          robots: 'noindex,nofollow'
+        });
+        return;
+      }
+
+      if (!book) {
+        this.seoService.setPageSeo({
+          title: isArabic ? 'تفاصيل الكتاب | متجر نوفارا بوك' : 'Book Details | Novara Book Store',
+          description: isArabic
+            ? 'اكتشف تفاصيل الكتاب من متجر نوفارا بوك.'
+            : 'Discover detailed information about the selected book at Novara Book Store.',
+          canonicalPath: bookId ? `/books/${bookId}` : '/books/recent',
+          language
+        });
+        return;
+      }
+
+      this.seoService.setPageSeo({
+        title: isArabic ? `${book.title} | متجر نوفارا بوك` : `${book.title} | Novara Book Store`,
+        description: this.seoService.truncateDescription(
+          isArabic
+            ? `${book.description} الكاتب: ${book.author}.`
+            : `${book.description} Author: ${book.author}.`
+        ),
+        canonicalPath: `/books/${book.id}`,
+        language,
+        ogType: 'book',
+        image: book.coverImage || this.seoService.defaultOgImage,
+        structuredData: [
+          this.seoService.buildBookStructuredData(language, {
+            id: book.id,
+            title: book.title,
+            description: book.description,
+            author: book.author,
+            categoryName: book.categoryName,
+            coverImage: book.coverImage,
+            price: book.price,
+            currency: book.currency,
+            rating: book.rating,
+            ratingCount: book.ratingCount
+          })
+        ]
+      });
+    });
+
     void this.loadBook();
   }
 

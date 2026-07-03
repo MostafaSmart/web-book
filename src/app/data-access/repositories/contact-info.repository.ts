@@ -11,7 +11,7 @@ const FALLBACK_CONTACTS: ContactInfo = {
   facebook: 'https://www.facebook.com/NationalBankYemen',
   instagram: 'https://www.instagram.com/65sw_/',
   phone: '777296572',
-  website: 'https://novarabook.novarabook.workers.dev/',
+  website: 'https://novarabook.com/',
   whatsapp: '777296572'
 };
 

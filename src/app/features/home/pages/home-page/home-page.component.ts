@@ -1,7 +1,8 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/services/language.service';
+import { SeoService } from '../../../../core/services/seo.service';
 import { CategoriesRepository } from '../../../../data-access/repositories/categories.repository';
 import { HomeRepository } from '../../../../data-access/repositories/home.repository';
 import { Category } from '../../../../shared/models/category.model';
@@ -17,6 +18,7 @@ export class HomePageComponent {
   private readonly homeRepository = inject(HomeRepository);
   private readonly categoriesRepository = inject(CategoriesRepository);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly seoService = inject(SeoService);
   private readonly heroTransitionDuration = 520;
   readonly languageService = inject(LanguageService);
   readonly loading = signal(true);
@@ -48,6 +50,20 @@ export class HomePageComponent {
     return this.languageService.language() === 'ar' ? features.ar : features.en;
   });
   constructor() {
+    effect(() => {
+      const language = this.languageService.language();
+      const isArabic = language === 'ar';
+
+      this.seoService.setPageSeo({
+        title: isArabic ? 'متجر نوفارا بوك | كتب ورقية وإضافات جديدة' : 'Novara Book Store | Printed Books & Fresh Arrivals',
+        description: isArabic
+          ? 'اكتشف عالماً من الكتب الورقية في متجر نوفارا بوك، مع أحدث الإضافات، الأقسام المنظمة، وتجربة تصفح أنيقة وسريعة.'
+          : 'Discover printed books, curated categories, and fresh arrivals in a polished and reader-first experience at Novara Book Store.',
+        canonicalPath: '/',
+        language
+      });
+    });
+
     void this.loadContent();
     const intervalId = window.setInterval(() => {
       const banners = this.content()?.banners ?? [];

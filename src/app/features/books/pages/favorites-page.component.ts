@@ -1,6 +1,7 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService } from '../../../core/services/language.service';
+import { SeoService } from '../../../core/services/seo.service';
 import { BooksRepository } from '../../../data-access/repositories/books.repository';
 import { BookListItem } from '../../../shared/models/book-list-item.model';
 import { AuthFacade } from '../../auth/auth.facade';
@@ -13,6 +14,7 @@ import { AuthFacade } from '../../auth/auth.facade';
 })
 export class FavoritesPageComponent {
   private readonly booksRepository = inject(BooksRepository);
+  private readonly seoService = inject(SeoService);
   readonly authFacade = inject(AuthFacade);
   readonly languageService = inject(LanguageService);
   readonly books = signal<BookListItem[]>([]);
@@ -27,6 +29,22 @@ export class FavoritesPageComponent {
   );
 
   constructor() {
+    effect(() => {
+      const language = this.languageService.language();
+      const isArabic = language === 'ar';
+
+      this.seoService.setPageSeo({
+        title: isArabic ? 'مفضلتي | متجر نوفارا بوك' : 'My Favorites | Novara Book Store',
+        description: isArabic
+          ? 'صفحة المفضلة الخاصة بك في متجر نوفارا بوك.'
+          : 'Your personal favorites page at Novara Book Store.',
+        canonicalPath: '/favorites',
+        language,
+        robots: 'noindex,nofollow',
+        includeSiteSchemas: false
+      });
+    });
+
     void this.loadFavorites();
   }
 

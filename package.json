@@ -4,7 +4,8 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve --host 0.0.0.0",
-    "build": "npx ng build --configuration production",
+    "generate:sitemap": "node generate-sitemap.mjs",
+    "build": "npm run generate:sitemap && npx ng build --configuration production",
     "watch": "ng build --watch --configuration development",
     "test": "ng test"
   },
