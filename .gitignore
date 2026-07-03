@@ -42,3 +42,9 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Local env and generated Firebase config
+.env
+.env.local
+.env.*.local
+/src/environments/firebase.generated.ts

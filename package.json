@@ -3,10 +3,15 @@
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
+    "generate:firebase-config": "node generate-firebase-config.mjs",
+    "prestart": "npm run generate:firebase-config",
     "start": "ng serve --host 0.0.0.0",
+    "prebuild": "npm run generate:firebase-config",
     "generate:sitemap": "node generate-sitemap.mjs",
+    "prewatch": "npm run generate:firebase-config",
     "build": "npm run generate:sitemap && npx ng build --configuration production",
     "watch": "ng build --watch --configuration development",
+    "pretest": "npm run generate:firebase-config",
     "test": "ng test"
   },
   "private": true,

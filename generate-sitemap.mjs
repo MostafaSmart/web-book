@@ -8,18 +8,10 @@ import {
   query,
   where
 } from 'firebase/firestore/lite';
+import { createFirebaseConfig, loadEnvFile } from './scripts/env-utils.mjs';
 
 const SITE_URL = 'https://novarabook.com';
 const OUTPUT_PATH = new URL('./public/sitemap.xml', import.meta.url);
-const firebaseConfig = {
-  apiKey: 'AIzaSyD0vNdjlkE1oATbcPVx21U9IMn0e2ZrMFk',
-  authDomain: 'book-store-712dc.firebaseapp.com',
-  projectId: 'book-store-712dc',
-  storageBucket: 'book-store-712dc.firebasestorage.app',
-  messagingSenderId: '463371166131',
-  appId: '1:463371166131:web:c849e77cb231f1f330ebc6',
-  measurementId: 'G-W73JCETY77'
-};
 
 const staticEntries = [
   {
@@ -42,6 +34,7 @@ generateSitemap().catch((error) => {
 });
 
 async function generateSitemap() {
+  const firebaseConfig = createFirebaseConfig(await loadEnvFile());
   const firestore = getFirestore(initializeApp(firebaseConfig));
   const [categoriesResult, booksResult] = await Promise.allSettled([
     getDocs(
