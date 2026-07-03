@@ -1,25 +1,23 @@
 <section class="container favorites-page">
   <div class="favorites-hero section-reveal">
-    <span class="eyebrow">{{ text('الكتب المحفوظة', 'Saved books') }}</span>
-    <h1>{{ pageTitle() }}</h1>
-    <p>{{ pageCopy() }}</p>
+    <span class="eyebrow">{{ 'FAVORITES.EYEBROW' | translate }}</span>
+    <h1>{{ 'FAVORITES.TITLE' | translate }}</h1>
+    <p>{{ 'FAVORITES.COPY' | translate }}</p>
   </div>
 
   @if (loading()) {
-    <p>{{ text('جاري تحميل المفضلة...', 'Loading favorites...') }}</p>
+    <div class="loading-card loading-card--centered">
+      <span class="ui-spinner"></span>
+      <strong>{{ 'FAVORITES.LOADING' | translate }}</strong>
+      <div class="loading-card__line loading-card__line--wide"></div>
+      <div class="loading-card__line loading-card__line--mid"></div>
+    </div>
   } @else if (!books().length) {
     <div class="favorites-empty section-reveal">
-      <h2>{{ text('لا توجد كتب في المفضلة بعد', 'No favorites yet') }}</h2>
-      <p>
-        {{
-          text(
-            'ابدأ بتصفح الكتب وأضف ما يعجبك ليظهر هنا لاحقاً.',
-            'Browse the catalog and tap the heart on any book to see it here.'
-          )
-        }}
-      </p>
+      <h2>{{ 'FAVORITES.EMPTY_TITLE' | translate }}</h2>
+      <p>{{ 'FAVORITES.EMPTY_COPY' | translate }}</p>
       <a routerLink="/books/recent" class="favorites-empty__action">
-        {{ text('تصفح الكتب', 'Browse books') }}
+        {{ 'FAVORITES.BROWSE' | translate }}
       </a>
     </div>
   } @else {

@@ -34,9 +34,19 @@
   gap: 0.8rem;
   cursor: pointer;
   font: inherit;
+  box-shadow: var(--shadow-soft);
+  transition:
+    transform var(--motion-duration-fast) ease,
+    border-color var(--motion-duration-fast) ease,
+    background var(--motion-duration-fast) ease;
 }
 
-.google-button span {
+.google-button:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--brand) 30%, var(--border));
+}
+
+.google-button__mark {
   width: 2rem;
   height: 2rem;
   border-radius: 999px;

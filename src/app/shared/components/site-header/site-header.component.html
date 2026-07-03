@@ -1,7 +1,7 @@
-﻿<header class="header">
+<header class="header">
   <div class="container header__inner">
     <a class="brand" routerLink="/">
-      <img [src]="currentLogo()" alt="Novara Book Store" class="brand__logo" />
+      <img [src]="currentLogo()" [alt]="'HEADER.BRAND_ALT' | translate" class="brand__logo" />
       <div class="brand__text">
         <strong>Novara Book</strong>
         <span>{{ 'HEADER.TAGLINE' | translate }}</span>
@@ -17,46 +17,48 @@
     </nav>
 
     <div class="header__actions">
-      <div class="segmented" aria-label="Language switcher">
-        <button
-          type="button"
-          class="segmented__button"
-          [ngClass]="{ 'is-active': languageService.language() === 'ar' }"
-          (click)="setLanguage('ar')"
-        >
-          عربي
-        </button>
-        <button
-          type="button"
-          class="segmented__button"
-          [ngClass]="{ 'is-active': languageService.language() === 'en' }"
-          (click)="setLanguage('en')"
-        >
-          EN
-        </button>
-      </div>
+      <div class="header__desktop-tools">
+        <div class="segmented" aria-label="Language switcher">
+          <button
+            type="button"
+            class="segmented__button"
+            [ngClass]="{ 'is-active': languageService.language() === 'ar' }"
+            (click)="setLanguage('ar')"
+          >
+            عربي
+          </button>
+          <button
+            type="button"
+            class="segmented__button"
+            [ngClass]="{ 'is-active': languageService.language() === 'en' }"
+            (click)="setLanguage('en')"
+          >
+            EN
+          </button>
+        </div>
 
-      <div class="segmented" aria-label="Theme switcher">
-        <button
-          type="button"
-          class="segmented__button"
-          [ngClass]="{ 'is-active': themeService.themeMode() === 'light' }"
-          (click)="setTheme('light')"
-        >
-          {{ 'THEME.LIGHT' | translate }}
-        </button>
-        <button
-          type="button"
-          class="segmented__button"
-          [ngClass]="{ 'is-active': themeService.themeMode() === 'dark' }"
-          (click)="setTheme('dark')"
-        >
-          {{ 'THEME.DARK' | translate }}
-        </button>
+        <div class="segmented" aria-label="Theme switcher">
+          <button
+            type="button"
+            class="segmented__button"
+            [ngClass]="{ 'is-active': themeService.themeMode() === 'light' }"
+            (click)="setTheme('light')"
+          >
+            {{ 'THEME.LIGHT' | translate }}
+          </button>
+          <button
+            type="button"
+            class="segmented__button"
+            [ngClass]="{ 'is-active': themeService.themeMode() === 'dark' }"
+            (click)="setTheme('dark')"
+          >
+            {{ 'THEME.DARK' | translate }}
+          </button>
+        </div>
       </div>
 
       @if (authFacade.isLoggedIn()) {
-        <a routerLink="/cart" class="cart-chip" [attr.aria-label]="userLabel('السلة', 'Cart')">
+        <a routerLink="/cart" class="cart-chip" [attr.aria-label]="'HEADER.CART' | translate">
           <i class="fa-solid fa-bag-shopping"></i>
           @if (cartFacade.itemCount() > 0) {
             <span class="cart-chip__count">{{ cartFacade.itemCount() }}</span>
@@ -71,27 +73,25 @@
             [attr.aria-expanded]="profileMenuOpen()"
           >
             @if (authFacade.firebaseUser()?.photoURL; as photoUrl) {
-              <img [src]="photoUrl" class="profile-chip__avatar" alt="User avatar" />
+              <img [src]="photoUrl" class="profile-chip__avatar" [alt]="'HEADER.PROFILE_ALT' | translate" />
             } @else {
-              <span class="profile-chip__placeholder">
-                {{ authFacade.appUser()?.fullName?.charAt(0) || authFacade.firebaseUser()?.displayName?.charAt(0) }}
-              </span>
+              <span class="profile-chip__placeholder">{{ userInitial() }}</span>
             }
           </button>
 
           @if (profileMenuOpen()) {
-            <div class="profile-menu__panel">
+            <div class="profile-menu__panel feedback-pop">
               <a routerLink="/favorites" class="profile-menu__item" (click)="closeProfileMenu()">
-                {{ userLabel('مفضلتي', 'Favorites') }}
+                {{ 'HEADER.FAVORITES' | translate }}
               </a>
               <a routerLink="/orders" class="profile-menu__item" (click)="closeProfileMenu()">
-                {{ userLabel('طلباتي', 'Orders') }}
+                {{ 'HEADER.ORDERS' | translate }}
               </a>
               <a routerLink="/account" class="profile-menu__item" (click)="closeProfileMenu()">
-                {{ userLabel('حسابي', 'My account') }}
+                {{ 'HEADER.MY_ACCOUNT' | translate }}
               </a>
               <button type="button" class="profile-menu__item is-danger" (click)="handleLogout()">
-                {{ userLabel('تسجيل الخروج', 'Log out') }}
+                {{ 'HEADER.LOGOUT' | translate }}
               </button>
             </div>
           }
@@ -104,25 +104,62 @@
     </div>
 
     @if (isMobileViewport()) {
-      <button type="button" class="menu-toggle" (click)="toggleDrawer()" [attr.aria-expanded]="drawerOpen()">
-        <span></span>
-        <span></span>
-        <span></span>
-      </button>
+      <div class="header__mobile-actions">
+        @if (authFacade.isLoggedIn()) {
+          <a routerLink="/cart" class="cart-chip cart-chip--mobile" [attr.aria-label]="'HEADER.CART' | translate">
+            <i class="fa-solid fa-bag-shopping"></i>
+            @if (cartFacade.itemCount() > 0) {
+              <span class="cart-chip__count">{{ cartFacade.itemCount() }}</span>
+            }
+          </a>
+        }
+
+        <button type="button" class="menu-toggle" (click)="toggleDrawer()" [attr.aria-expanded]="drawerOpen()">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
     }
   </div>
 </header>
 
 @if (isMobileViewport() && drawerOpen()) {
-  <button type="button" class="drawer-overlay" (click)="closeDrawer()" aria-label="Close menu"></button>
+  <button type="button" class="drawer-overlay" (click)="closeDrawer()" [attr.aria-label]="'DRAWER.CLOSE' | translate"></button>
 }
 
 @if (isMobileViewport()) {
   <aside class="drawer" [class.is-open]="drawerOpen()">
     <div class="drawer__header">
-      <strong>{{ 'DRAWER.TITLE' | translate }}</strong>
-      <button type="button" class="drawer__close" (click)="closeDrawer()">×</button>
+      <div class="drawer__identity">
+        @if (authFacade.isLoggedIn()) {
+          <div class="drawer__avatar">
+            @if (authFacade.firebaseUser()?.photoURL; as photoUrl) {
+              <img [src]="photoUrl" [alt]="'HEADER.PROFILE_ALT' | translate" />
+            } @else {
+              <span>{{ userInitial() }}</span>
+            }
+          </div>
+          <div class="drawer__identity-copy">
+            <strong>{{ drawerDisplayName() || ('DRAWER.ACCOUNT_TITLE' | translate) }}</strong>
+            <span>{{ drawerSubline() || ('DRAWER.ACCOUNT_HINT' | translate) }}</span>
+          </div>
+        } @else {
+          <div class="drawer__identity-copy">
+            <strong>{{ 'DRAWER.GUEST_TITLE' | translate }}</strong>
+            <span>{{ 'DRAWER.GUEST_COPY' | translate }}</span>
+          </div>
+        }
+      </div>
+
+      <button type="button" class="drawer__close" (click)="closeDrawer()">&times;</button>
     </div>
+
+    @if (!authFacade.isLoggedIn()) {
+      <a routerLink="/auth/login" class="drawer__cta" (click)="closeDrawer()">
+        {{ 'AUTH.LOGIN' | translate }}
+      </a>
+    }
 
     <nav class="drawer__nav">
       @for (item of navigationItems; track item.key) {
@@ -136,80 +173,78 @@
           {{ item.key | translate }}
         </a>
       }
-
-      @if (authFacade.isLoggedIn()) {
-        <div class="drawer__account">
-          <span class="drawer__account-title">{{ userLabel('الحساب', 'Account') }}</span>
-          <a routerLink="/cart" class="drawer__link" (click)="closeDrawer()">
-            {{ userLabel('السلة', 'Cart') }}
-          </a>
-          <a routerLink="/favorites" class="drawer__link" (click)="closeDrawer()">
-            {{ userLabel('مفضلتي', 'Favorites') }}
-          </a>
-          <a routerLink="/orders" class="drawer__link" (click)="closeDrawer()">
-            {{ userLabel('طلباتي', 'Orders') }}
-          </a>
-          <a routerLink="/account" class="drawer__link" (click)="closeDrawer()">
-            {{ userLabel('حسابي', 'My account') }}
-          </a>
-        </div>
-      }
     </nav>
 
-    <div class="drawer__section">
-      <span>{{ 'DRAWER.LANGUAGE' | translate }}</span>
-      <div class="segmented">
-        <button
-          type="button"
-          class="segmented__button"
-          [ngClass]="{ 'is-active': languageService.language() === 'ar' }"
-          (click)="setLanguage('ar')"
-        >
-          عربي
-        </button>
-        <button
-          type="button"
-          class="segmented__button"
-          [ngClass]="{ 'is-active': languageService.language() === 'en' }"
-          (click)="setLanguage('en')"
-        >
-          EN
-        </button>
-      </div>
-    </div>
-
-    <div class="drawer__section">
-      <span>{{ 'DRAWER.THEME' | translate }}</span>
-      <div class="segmented">
-        <button
-          type="button"
-          class="segmented__button"
-          [ngClass]="{ 'is-active': themeService.themeMode() === 'light' }"
-          (click)="setTheme('light')"
-        >
-          {{ 'THEME.LIGHT' | translate }}
-        </button>
-        <button
-          type="button"
-          class="segmented__button"
-          [ngClass]="{ 'is-active': themeService.themeMode() === 'dark' }"
-          (click)="setTheme('dark')"
-        >
-          {{ 'THEME.DARK' | translate }}
-        </button>
-      </div>
-    </div>
-
-    <div class="drawer__footer">
-      @if (authFacade.isLoggedIn()) {
-        <button type="button" class="header__cta drawer__cta" (click)="handleLogout()">
-          {{ userLabel('تسجيل الخروج', 'Log out') }}
-        </button>
-      } @else {
-        <a routerLink="/auth/login" class="header__cta drawer__cta" (click)="closeDrawer()">
-          {{ 'AUTH.LOGIN' | translate }}
+    @if (authFacade.isLoggedIn()) {
+      <div class="drawer__section drawer__section--account">
+        <span class="drawer__section-title">{{ 'DRAWER.ACCOUNT_SECTION' | translate }}</span>
+        <a routerLink="/cart" class="drawer__link" (click)="closeDrawer()">
+          {{ 'HEADER.CART' | translate }}
         </a>
-      }
+        <a routerLink="/favorites" class="drawer__link" (click)="closeDrawer()">
+          {{ 'HEADER.FAVORITES' | translate }}
+        </a>
+        <a routerLink="/orders" class="drawer__link" (click)="closeDrawer()">
+          {{ 'HEADER.ORDERS' | translate }}
+        </a>
+        <a routerLink="/account" class="drawer__link" (click)="closeDrawer()">
+          {{ 'HEADER.MY_ACCOUNT' | translate }}
+        </a>
+      </div>
+    }
+
+    <div class="drawer__preferences">
+      <div class="drawer__section">
+        <span class="drawer__section-title">{{ 'DRAWER.LANGUAGE' | translate }}</span>
+        <div class="segmented segmented--drawer">
+          <button
+            type="button"
+            class="segmented__button"
+            [ngClass]="{ 'is-active': languageService.language() === 'ar' }"
+            (click)="setLanguage('ar')"
+          >
+            عربي
+          </button>
+          <button
+            type="button"
+            class="segmented__button"
+            [ngClass]="{ 'is-active': languageService.language() === 'en' }"
+            (click)="setLanguage('en')"
+          >
+            EN
+          </button>
+        </div>
+      </div>
+
+      <div class="drawer__section">
+        <span class="drawer__section-title">{{ 'DRAWER.THEME' | translate }}</span>
+        <div class="segmented segmented--drawer">
+          <button
+            type="button"
+            class="segmented__button"
+            [ngClass]="{ 'is-active': themeService.themeMode() === 'light' }"
+            (click)="setTheme('light')"
+          >
+            {{ 'THEME.LIGHT' | translate }}
+          </button>
+          <button
+            type="button"
+            class="segmented__button"
+            [ngClass]="{ 'is-active': themeService.themeMode() === 'dark' }"
+            (click)="setTheme('dark')"
+          >
+            {{ 'THEME.DARK' | translate }}
+          </button>
+        </div>
+      </div>
     </div>
+
+    @if (authFacade.isLoggedIn()) {
+      <div class="drawer__footer">
+        <button type="button" class="drawer__logout" (click)="handleLogout()">
+          {{ 'HEADER.LOGOUT' | translate }}
+        </button>
+      </div>
+    }
   </aside>
 }

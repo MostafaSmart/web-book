@@ -59,19 +59,31 @@
   display: flex;
   gap: 0.8rem;
   flex-wrap: wrap;
+  align-items: stretch;
+}
+
+.purchase-box__cta {
+  min-width: 14rem;
 }
 
 .purchase-box__feedback {
   margin: 0;
   font-size: 0.94rem;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid transparent;
 }
 
 .purchase-box__feedback.is-success {
   color: #2e8b57;
+  background: color-mix(in srgb, #2e8b57 10%, var(--surface));
+  border-color: color-mix(in srgb, #2e8b57 20%, transparent);
 }
 
 .purchase-box__feedback.is-error {
   color: #d05c5c;
+  background: color-mix(in srgb, #d05c5c 10%, var(--surface));
+  border-color: color-mix(in srgb, #d05c5c 20%, transparent);
 }
 
 .favorite-button {

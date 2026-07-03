@@ -42,14 +42,27 @@
             <input type="number" min="1" [max]="item.quantity" [value]="quantity()" (input)="updateQuantity($event)" />
           </label>
           @if (cartMessage()) {
-            <p class="purchase-box__feedback is-success">{{ cartMessage() }}</p>
+            <p class="purchase-box__feedback is-success feedback-pop">{{ cartMessage() }}</p>
           }
           @if (cartError()) {
-            <p class="purchase-box__feedback is-error">{{ cartError() }}</p>
+            <p class="purchase-box__feedback is-error feedback-pop">{{ cartError() }}</p>
           }
           <div class="purchase-box__actions">
-            <button type="button" class="btn btn--primary" [disabled]="cartLoading()" (click)="addToCart()">
-              {{ cartLoading() ? (isArabic() ? 'جاري الإضافة...' : 'Adding...') : (isArabic() ? 'إضافة للسلة' : 'Add to cart') }}
+            <button
+              type="button"
+              class="btn btn--primary button-loading purchase-box__cta"
+              [class.is-loading]="cartLoading()"
+              [disabled]="cartLoading()"
+              (click)="addToCart()"
+            >
+              <span class="button-loading__content">
+                @if (cartLoading()) {
+                  <span class="button-loading__spinner"></span>
+                  {{ 'BOOKS.DETAILS.ADDING_TO_CART' | translate }}
+                } @else {
+                  {{ 'BOOKS.DETAILS.ADD_TO_CART' | translate }}
+                }
+              </span>
             </button>
             <button
               type="button"
@@ -59,7 +72,9 @@
               (click)="toggleFavorite()"
             >
               <span class="favorite-button__icon">{{ isFavorite() ? '♥' : '♡' }}</span>
-              <span>{{ favoriteLabel() }}</span>
+              <span>
+                {{ (isFavorite() ? 'BOOKS.DETAILS.FAVORITE_REMOVE' : 'BOOKS.DETAILS.FAVORITE_ADD') | translate }}
+              </span>
             </button>
           </div>
         </div>

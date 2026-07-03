@@ -1,40 +1,34 @@
-import { Component, computed, effect, inject } from '@angular/core';
+import { Component, effect, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 
 @Component({
   selector: 'app-order-success-page',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './order-success-page.component.html',
   styleUrl: './order-success-page.component.css'
 })
 export class OrderSuccessPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly seoService = inject(SeoService);
+  private readonly translateService = inject(TranslateService);
   readonly languageService = inject(LanguageService);
-  readonly isArabic = computed(() => this.languageService.language() === 'ar');
   readonly orderId = this.route.snapshot.paramMap.get('id') ?? '';
 
   constructor() {
     effect(() => {
-      const language = this.languageService.language();
-      const isArabic = language === 'ar';
+      this.languageService.language();
 
       this.seoService.setPageSeo({
-        title: isArabic ? 'تم الطلب بنجاح | متجر نوفارا بوك' : 'Order placed successfully | Novara Book Store',
-        description: isArabic
-          ? 'تم استلام طلبك بنجاح داخل متجر نوفارا بوك.'
-          : 'Your order has been received successfully at Novara Book Store.',
+        title: `${this.translateService.instant('ORDERS.SUCCESS.TITLE')} | Novara Book Store`,
+        description: this.translateService.instant('ORDERS.SUCCESS.COPY'),
         canonicalPath: this.orderId ? `/orders/success/${this.orderId}` : '/orders',
-        language,
+        language: this.languageService.language(),
         robots: 'noindex,nofollow',
         includeSiteSchemas: false
       });
     });
-  }
-
-  text(arabic: string, english: string) {
-    return this.isArabic() ? arabic : english;
   }
 }

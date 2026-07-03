@@ -44,6 +44,7 @@
   color: white;
   font: inherit;
   cursor: pointer;
+  box-shadow: var(--shadow-soft);
 }
 
 .auth-error {

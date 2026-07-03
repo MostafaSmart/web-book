@@ -4,9 +4,22 @@
     <h1>{{ 'AUTH.LOGIN_TITLE' | translate }}</h1>
     <p>{{ 'AUTH.LOGIN_COPY' | translate }}</p>
 
-    <button type="button" class="google-button" (click)="signInWithGoogle()" [disabled]="authFacade.loading()">
-      <span>G</span>
-      {{ 'AUTH.LOGIN_WITH_GOOGLE' | translate }}
+    <button
+      type="button"
+      class="google-button button-loading"
+      [class.is-loading]="authFacade.loading()"
+      (click)="signInWithGoogle()"
+      [disabled]="authFacade.loading()"
+    >
+      <span class="button-loading__content">
+        @if (authFacade.loading()) {
+          <span class="button-loading__spinner"></span>
+          {{ 'AUTH.LOGIN_LOADING' | translate }}
+        } @else {
+          <span class="google-button__mark">G</span>
+          {{ 'AUTH.LOGIN_WITH_GOOGLE' | translate }}
+        }
+      </span>
     </button>
 
     @if (authFacade.errorMessage(); as errorKey) {

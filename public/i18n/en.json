@@ -9,13 +9,26 @@
     "SEARCH": "Search"
   },
   "HEADER": {
-    "TAGLINE": "Your modern print bookstore"
+    "TAGLINE": "Your modern print bookstore",
+    "BRAND_ALT": "Novara Book Store logo",
+    "PROFILE_ALT": "User profile",
+    "CART": "Cart",
+    "FAVORITES": "My favorites",
+    "ORDERS": "My orders",
+    "MY_ACCOUNT": "My account",
+    "LOGOUT": "Log out"
   },
   "DRAWER": {
     "TITLE": "Menu",
     "LANGUAGE": "Language",
     "THEME": "Theme",
-    "LOGOUT": "Log out"
+    "LOGOUT": "Log out",
+    "CLOSE": "Close menu",
+    "GUEST_TITLE": "Welcome to Novara Book",
+    "GUEST_COPY": "Sign in to save favorites, review your cart, and follow your orders.",
+    "ACCOUNT_SECTION": "Account shortcuts",
+    "ACCOUNT_TITLE": "Your account",
+    "ACCOUNT_HINT": "Signed in"
   },
   "THEME": {
     "LIGHT": "Light",
@@ -30,6 +43,7 @@
     "LOGIN_TITLE": "Sign in to the bookstore",
     "LOGIN_COPY": "Use your Google account to access your profile and prepare for future order features.",
     "LOGIN_WITH_GOOGLE": "Continue with Google",
+    "LOGIN_LOADING": "Connecting...",
     "LOGIN_ERRORS": {
       "GOOGLE_CANCELLED": "Google sign-in could not be completed. Please try again."
     },
@@ -40,6 +54,7 @@
       "FULL_NAME": "Full name",
       "PHONE": "Phone number",
       "SUBMIT": "Save and continue",
+      "SUBMIT_LOADING": "Saving your profile...",
       "ERROR": "We could not save your details right now. Please try again."
     }
   },
@@ -103,8 +118,78 @@
       "SHOW_LESS": "Show less",
       "QUANTITY": "Quantity",
       "ORDER": "Order",
-      "FAVORITE": "Add to favorites"
+      "FAVORITE": "Add to favorites",
+      "ADD_TO_CART": "Add to cart",
+      "ADDING_TO_CART": "Adding to cart...",
+      "FAVORITE_ADD": "Add to favorites",
+      "FAVORITE_REMOVE": "Remove favorite",
+      "CART_SUCCESS": "The book was added to your cart successfully.",
+      "CART_ERROR": "We could not add the book to your cart right now.",
+      "STOCK_ERROR": "The requested quantity is not available."
     }
+  },
+  "FAVORITES": {
+    "EYEBROW": "Saved books",
+    "TITLE": "My favorites",
+    "COPY": "Keep the books you love in one polished place and return to them quickly.",
+    "LOADING": "Loading favorites...",
+    "EMPTY_TITLE": "No favorites yet",
+    "EMPTY_COPY": "Browse the catalog and tap the heart on any book to see it here.",
+    "BROWSE": "Browse books"
+  },
+  "ACCOUNT": {
+    "PROFILE_EYEBROW": "Profile",
+    "DETAILS_EYEBROW": "Account details",
+    "DETAILS_TITLE": "Update your name and phone number",
+    "EMAIL": "Email address",
+    "FULL_NAME": "Full name",
+    "PHONE": "Phone number",
+    "SAVE": "Save changes",
+    "SAVING": "Saving...",
+    "SAVE_SUCCESS": "Your account details were saved.",
+    "SAVE_ERROR": "We could not save your details right now."
+  },
+  "CART": {
+    "EYEBROW": "Shopping cart",
+    "TITLE": "Review your order before checkout",
+    "COPY": "Adjust quantities, remove books, then continue to your delivery details.",
+    "STEP_REVIEW": "Review cart",
+    "STEP_ADDRESS": "Address and notes",
+    "LOADING": "Loading your cart...",
+    "EMPTY_TITLE": "Your cart is empty",
+    "EMPTY_COPY": "Start browsing books and add what you love. Your selections will appear here.",
+    "BROWSE": "Browse books",
+    "REMOVE": "Remove",
+    "AVAILABLE": "Available",
+    "QUANTITY": "Quantity",
+    "LINE_TOTAL": "Line total",
+    "SUMMARY_TITLE": "Order summary",
+    "BOOKS_COUNT": "Books count",
+    "ESTIMATED_TOTAL": "Estimated total",
+    "CONTINUE": "Continue",
+    "DELIVERY_TITLE": "Delivery details",
+    "DELIVERY_COPY": "Add the basic details so the store team can review and follow up on your order.",
+    "GOVERNORATE": "Governorate",
+    "ADDRESS_LINE": "Address line",
+    "ADDRESS_PLACEHOLDER": "Example: University Street - next to the library",
+    "CONTACT_PHONE": "Contact phone",
+    "CONTACT_PLACEHOLDER": "Optional follow-up phone number",
+    "NOTES": "Notes",
+    "NOTES_PLACEHOLDER": "Any extra notes for delivery or the order",
+    "BACK": "Back",
+    "PLACE_ORDER": "Place order",
+    "PLACING_ORDER": "Completing order...",
+    "SUMMARY_CART": "Cart summary",
+    "LOAD_ERROR": "We could not load your cart right now.",
+    "UPDATE_SUCCESS": "The cart quantity was updated.",
+    "REMOVE_SUCCESS": "The book was removed from the cart.",
+    "REMOVE_ERROR": "We could not remove this book right now.",
+    "STOCK_ERROR": "The requested quantity exceeds stock.",
+    "UPDATE_ERROR": "We could not update the cart right now.",
+    "EMPTY_ERROR": "Your cart is empty right now.",
+    "BOOK_INACTIVE_ERROR": "One of the books in your cart is no longer available.",
+    "CHECKOUT_STOCK_ERROR": "Some quantities in your cart exceed the available stock.",
+    "CHECKOUT_ERROR": "We could not complete your order right now."
   },
   "BOOK_SORT": {
     "newest": "Newest",
@@ -144,6 +229,64 @@
       "FOR": "Results for",
       "IDLE": "Start typing and run a search to see matching books here.",
       "EMPTY": "No matching books were found."
+    }
+  },
+  "ORDERS": {
+    "HISTORY_EYEBROW": "Order history",
+    "TITLE": "My orders",
+    "COPY": "Track all your current and past orders, then open any order to view its status and tracking code.",
+    "LOADING": "Loading your orders...",
+    "EMPTY_TITLE": "No orders yet",
+    "EMPTY_COPY": "Your orders will appear here after you place the first one from the cart.",
+    "BROWSE": "Browse books",
+    "BOOKS_COUNT": "Books count",
+    "LOAD_ERROR": "We could not load your orders right now.",
+    "SOON": "Soon",
+    "STATUS": {
+      "NEW": "New",
+      "PROCESSING": "Processing",
+      "DELIVERED": "Delivered",
+      "CANCELLED": "Cancelled"
+    },
+    "DETAILS": {
+      "LOADING": "Loading order details...",
+      "UNAVAILABLE_TITLE": "Unable to display this order",
+      "BACK": "Back to my orders",
+      "EYEBROW": "Order details",
+      "TITLE": "Track your order",
+      "CANCELLED": "This order was cancelled",
+      "REQUESTED_BOOKS": "Requested books",
+      "ITEMS": "items",
+      "QUANTITY": "Quantity",
+      "INFO_TITLE": "Order information",
+      "GOVERNORATE": "Governorate",
+      "CONTACT_PHONE": "Contact phone",
+      "ADDRESS_LINE": "Address line",
+      "NOTES": "Notes",
+      "NOT_PROVIDED": "Not provided",
+      "NO_NOTES": "No notes added",
+      "SUMMARY": "Summary",
+      "STATUS_LABEL": "Status",
+      "ESTIMATED_TOTAL": "Estimated total",
+      "ORDER_ID": "Order ID",
+      "COPY": "Copy",
+      "COPY_SUCCESS": "The order ID was copied.",
+      "COPY_ERROR": "We could not copy the order ID right now.",
+      "QR_TITLE": "QR Code",
+      "SAVE_IMAGE": "Save image",
+      "MISSING_ERROR": "We could not find the requested order.",
+      "ACCESS_ERROR": "This order is not available for this account.",
+      "LOAD_ERROR": "We could not load the order details right now.",
+      "UNAVAILABLE_BOOK": "Unavailable book",
+      "UNKNOWN_DETAILS": "Unknown details"
+    },
+    "SUCCESS": {
+      "EYEBROW": "Order completed",
+      "TITLE": "Your order was placed successfully",
+      "COPY": "The store team will review your order and contact you if needed. You can now open the order details to track it.",
+      "ORDER_ID": "Order ID",
+      "DETAILS": "Go to order details",
+      "HOME": "Back to home"
     }
   }
 }

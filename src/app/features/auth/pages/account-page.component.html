@@ -10,7 +10,7 @@
       }
 
       <div>
-        <span class="eyebrow">{{ text('الملف الشخصي', 'Profile') }}</span>
+        <span class="eyebrow">{{ 'ACCOUNT.PROFILE_EYEBROW' | translate }}</span>
         <h1>{{ authFacade.appUser()?.fullName || authFacade.firebaseUser()?.displayName }}</h1>
         <p>{{ authFacade.firebaseUser()?.email }}</p>
       </div>
@@ -18,36 +18,43 @@
 
     <div class="account-card section-reveal">
       <div class="account-card__header">
-        <span class="eyebrow">{{ text('بيانات الحساب', 'Account details') }}</span>
-        <h2>{{ text('تحديث الاسم ورقم الهاتف', 'Update your name and phone number') }}</h2>
+        <span class="eyebrow">{{ 'ACCOUNT.DETAILS_EYEBROW' | translate }}</span>
+        <h2>{{ 'ACCOUNT.DETAILS_TITLE' | translate }}</h2>
       </div>
 
       <form [formGroup]="form" (ngSubmit)="save()">
         <label class="field">
-          <span>{{ text('البريد الإلكتروني', 'Email address') }}</span>
+          <span>{{ 'ACCOUNT.EMAIL' | translate }}</span>
           <input type="email" [value]="authFacade.firebaseUser()?.email || ''" readonly />
         </label>
 
         <label class="field">
-          <span>{{ text('الاسم الكامل', 'Full name') }}</span>
+          <span>{{ 'ACCOUNT.FULL_NAME' | translate }}</span>
           <input type="text" formControlName="fullName" />
         </label>
 
         <label class="field">
-          <span>{{ text('رقم الهاتف', 'Phone number') }}</span>
+          <span>{{ 'ACCOUNT.PHONE' | translate }}</span>
           <input type="tel" formControlName="phone" />
         </label>
 
         @if (saveMessage()) {
-          <p class="feedback feedback--success">{{ saveMessage() }}</p>
+          <p class="feedback feedback--success feedback-pop">{{ saveMessage() }}</p>
         }
 
         @if (errorMessage()) {
-          <p class="feedback feedback--error">{{ errorMessage() }}</p>
+          <p class="feedback feedback--error feedback-pop">{{ errorMessage() }}</p>
         }
 
-        <button type="submit" class="submit-button" [disabled]="saving()">
-          {{ saving() ? text('جاري الحفظ...', 'Saving...') : text('حفظ التغييرات', 'Save changes') }}
+        <button type="submit" class="submit-button button-loading" [class.is-loading]="saving()" [disabled]="saving()">
+          <span class="button-loading__content">
+            @if (saving()) {
+              <span class="button-loading__spinner"></span>
+              {{ 'ACCOUNT.SAVING' | translate }}
+            } @else {
+              {{ 'ACCOUNT.SAVE' | translate }}
+            }
+          </span>
         </button>
       </form>
     </div>

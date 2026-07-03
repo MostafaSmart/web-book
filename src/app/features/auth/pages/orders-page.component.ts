@@ -1,5 +1,6 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { OrdersRepository } from '../../../data-access/repositories/orders.repository';
@@ -8,33 +9,29 @@ import { AuthFacade } from '../auth.facade';
 
 @Component({
   selector: 'app-orders-page',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './orders-page.component.html',
   styleUrl: './orders-page.component.css'
 })
 export class OrdersPageComponent {
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly seoService = inject(SeoService);
+  private readonly translateService = inject(TranslateService);
   readonly languageService = inject(LanguageService);
   readonly authFacade = inject(AuthFacade);
-  readonly isArabic = computed(() => this.languageService.language() === 'ar');
-  readonly pageTitle = computed(() => (this.isArabic() ? 'طلباتي' : 'My orders'));
   readonly orders = signal<Order[]>([]);
   readonly loading = signal(true);
   readonly errorMessage = signal<string | null>(null);
 
   constructor() {
     effect(() => {
-      const language = this.languageService.language();
-      const isArabic = language === 'ar';
+      this.languageService.language();
 
       this.seoService.setPageSeo({
-        title: isArabic ? 'طلباتي | متجر نوفارا بوك' : 'My Orders | Novara Book Store',
-        description: isArabic
-          ? 'استعرض طلباتك السابقة والحالية داخل متجر نوفارا بوك.'
-          : 'Review your previous and current orders at Novara Book Store.',
+        title: `${this.translateService.instant('ORDERS.TITLE')} | Novara Book Store`,
+        description: this.translateService.instant('ORDERS.COPY'),
         canonicalPath: '/orders',
-        language,
+        language: this.languageService.language(),
         robots: 'noindex,nofollow',
         includeSiteSchemas: false
       });
@@ -43,20 +40,16 @@ export class OrdersPageComponent {
     void this.loadOrders();
   }
 
-  text(arabic: string, english: string) {
-    return this.isArabic() ? arabic : english;
-  }
-
   shortCode(orderId: string) {
     return `#${orderId.slice(-8)}`;
   }
 
   formatDate(value: Date | null) {
     if (!value) {
-      return this.text('قريباً', 'Soon');
+      return this.translateService.instant('ORDERS.SOON');
     }
 
-    return new Intl.DateTimeFormat(this.isArabic() ? 'ar-YE' : 'en-US', {
+    return new Intl.DateTimeFormat(this.languageService.language() === 'ar' ? 'ar-YE' : 'en-US', {
       dateStyle: 'medium',
       timeStyle: 'short'
     }).format(value);
@@ -69,14 +62,14 @@ export class OrdersPageComponent {
   statusLabel(status: number) {
     switch (status) {
       case 0:
-        return this.text('ملغي', 'Cancelled');
+        return this.translateService.instant('ORDERS.STATUS.CANCELLED');
       case 2:
-        return this.text('تحت المعالجة', 'Processing');
+        return this.translateService.instant('ORDERS.STATUS.PROCESSING');
       case 3:
-        return this.text('تم التسليم', 'Delivered');
+        return this.translateService.instant('ORDERS.STATUS.DELIVERED');
       case 1:
       default:
-        return this.text('جديد', 'New');
+        return this.translateService.instant('ORDERS.STATUS.NEW');
     }
   }
 
@@ -95,7 +88,7 @@ export class OrdersPageComponent {
     try {
       this.orders.set(await this.ordersRepository.getOrdersByUser(userUid));
     } catch {
-      this.errorMessage.set(this.text('تعذر تحميل الطلبات حالياً.', 'We could not load your orders right now.'));
+      this.errorMessage.set(this.translateService.instant('ORDERS.LOAD_ERROR'));
     } finally {
       this.loading.set(false);
     }

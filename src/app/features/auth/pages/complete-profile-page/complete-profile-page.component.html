@@ -14,8 +14,20 @@
       <input type="tel" formControlName="phone" [placeholder]="'AUTH.COMPLETE_PROFILE.PHONE' | translate" />
     </label>
 
-    <button type="submit" class="submit-button" [disabled]="authFacade.loading()">
-      {{ 'AUTH.COMPLETE_PROFILE.SUBMIT' | translate }}
+    <button
+      type="submit"
+      class="submit-button button-loading"
+      [class.is-loading]="authFacade.loading()"
+      [disabled]="authFacade.loading()"
+    >
+      <span class="button-loading__content">
+        @if (authFacade.loading()) {
+          <span class="button-loading__spinner"></span>
+          {{ 'AUTH.COMPLETE_PROFILE.SUBMIT_LOADING' | translate }}
+        } @else {
+          {{ 'AUTH.COMPLETE_PROFILE.SUBMIT' | translate }}
+        }
+      </span>
     </button>
 
     @if (authFacade.errorMessage(); as errorKey) {

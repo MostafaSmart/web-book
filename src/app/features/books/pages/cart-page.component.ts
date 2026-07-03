@@ -1,6 +1,7 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { BooksRepository } from '../../../data-access/repositories/books.repository';
@@ -13,7 +14,7 @@ type CartStep = 1 | 2;
 
 @Component({
   selector: 'app-cart-page',
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './cart-page.component.html',
   styleUrl: './cart-page.component.css'
 })
@@ -23,6 +24,7 @@ export class CartPageComponent {
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly seoService = inject(SeoService);
   private readonly router = inject(Router);
+  private readonly translateService = inject(TranslateService);
   readonly authFacade = inject(AuthFacade);
   readonly cartFacade = inject(CartFacade);
   readonly languageService = inject(LanguageService);
@@ -34,7 +36,6 @@ export class CartPageComponent {
   readonly successMessage = signal<string | null>(null);
   readonly updatingBookId = signal<string | null>(null);
   readonly items = signal<CartItemView[]>([]);
-  readonly isArabic = computed(() => this.languageService.language() === 'ar');
   readonly hasItems = computed(() => this.items().length > 0);
   readonly totalAmount = computed(() => this.items().reduce((sum, item) => sum + item.lineTotal, 0));
   readonly totalBooks = computed(() => this.items().reduce((sum, item) => sum + item.requestedQuantity, 0));
@@ -60,16 +61,13 @@ export class CartPageComponent {
 
   constructor() {
     effect(() => {
-      const language = this.languageService.language();
-      const isArabic = language === 'ar';
+      this.languageService.language();
 
       this.seoService.setPageSeo({
-        title: isArabic ? 'السلة | متجر نوفارا بوك' : 'Cart | Novara Book Store',
-        description: isArabic
-          ? 'راجع الكتب التي اخترتها وأكمل بيانات الطلب داخل متجر نوفارا بوك.'
-          : 'Review your selected books and complete your order details at Novara Book Store.',
+        title: `${this.translateService.instant('CART.EYEBROW')} | Novara Book Store`,
+        description: this.translateService.instant('CART.COPY'),
         canonicalPath: '/cart',
-        language,
+        language: this.languageService.language(),
         robots: 'noindex,nofollow',
         includeSiteSchemas: false
       });
@@ -78,12 +76,8 @@ export class CartPageComponent {
     void this.loadCartItems();
   }
 
-  text(arabic: string, english: string) {
-    return this.isArabic() ? arabic : english;
-  }
-
   governorateLabel(item: { value: string; en: string }) {
-    return this.isArabic() ? item.value : item.en;
+    return this.languageService.language() === 'ar' ? item.value : item.en;
   }
 
   async loadCartItems() {
@@ -128,9 +122,7 @@ export class CartPageComponent {
           .filter((item): item is CartItemView => Boolean(item))
       );
     } catch {
-      this.errorMessage.set(
-        this.text('تعذر تحميل السلة حالياً. حاول مرة أخرى بعد قليل.', 'We could not load your cart right now.')
-      );
+      this.errorMessage.set(this.translateService.instant('CART.LOAD_ERROR'));
     } finally {
       this.loading.set(false);
     }
@@ -156,8 +148,8 @@ export class CartPageComponent {
       await this.loadCartItems();
       this.successMessage.set(
         nextQuantity > 0
-          ? this.text('تم تحديث كمية الكتاب في السلة.', 'The cart quantity was updated.')
-          : this.text('تم حذف الكتاب من السلة.', 'The book was removed from the cart.')
+          ? this.translateService.instant('CART.UPDATE_SUCCESS')
+          : this.translateService.instant('CART.REMOVE_SUCCESS')
       );
     } catch (error) {
       this.errorMessage.set(this.resolveCartError(error));
@@ -174,9 +166,9 @@ export class CartPageComponent {
     try {
       await this.cartFacade.removeItem(bookId);
       await this.loadCartItems();
-      this.successMessage.set(this.text('تم حذف الكتاب من السلة.', 'The book was removed from the cart.'));
+      this.successMessage.set(this.translateService.instant('CART.REMOVE_SUCCESS'));
     } catch {
-      this.errorMessage.set(this.text('تعذر حذف الكتاب حالياً.', 'We could not remove this book right now.'));
+      this.errorMessage.set(this.translateService.instant('CART.REMOVE_ERROR'));
     } finally {
       this.updatingBookId.set(null);
     }
@@ -225,30 +217,24 @@ export class CartPageComponent {
 
   private resolveCartError(error: unknown) {
     if (error instanceof Error && error.message === 'insufficient-stock') {
-      return this.text('الكمية المطلوبة أكبر من المخزون المتوفر لهذا الكتاب.', 'The requested quantity exceeds stock.');
+      return this.translateService.instant('CART.STOCK_ERROR');
     }
 
-    return this.text('تعذر تحديث السلة حالياً.', 'We could not update the cart right now.');
+    return this.translateService.instant('CART.UPDATE_ERROR');
   }
 
   private resolveCheckoutError(error: unknown) {
     if (error instanceof Error) {
       switch (error.message) {
         case 'cart-empty':
-          return this.text('السلة فارغة حالياً. أضف بعض الكتب أولاً.', 'Your cart is empty right now.');
+          return this.translateService.instant('CART.EMPTY_ERROR');
         case 'book-not-active':
-          return this.text(
-            'أحد الكتب في السلة لم يعد متاحاً حالياً. راجع السلة ثم حاول مجدداً.',
-            'One of the books in your cart is no longer available.'
-          );
+          return this.translateService.instant('CART.BOOK_INACTIVE_ERROR');
         case 'insufficient-stock':
-          return this.text(
-            'بعض الكميات في السلة تجاوزت المخزون المتاح. حدّث السلة ثم أعد المحاولة.',
-            'Some quantities in your cart exceed the available stock.'
-          );
+          return this.translateService.instant('CART.CHECKOUT_STOCK_ERROR');
       }
     }
 
-    return this.text('تعذر إتمام الطلب حالياً. حاول مرة أخرى بعد قليل.', 'We could not complete your order right now.');
+    return this.translateService.instant('CART.CHECKOUT_ERROR');
   }
 }

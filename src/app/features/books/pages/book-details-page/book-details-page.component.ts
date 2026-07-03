@@ -1,13 +1,13 @@
 import { SlicePipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { BooksRepository } from '../../../../data-access/repositories/books.repository';
-import { CartFacade } from '../../cart.facade';
 import { BookDetails } from '../../../../shared/models/book-details.model';
 import { AuthFacade } from '../../../auth/auth.facade';
+import { CartFacade } from '../../cart.facade';
 
 @Component({
   selector: 'app-book-details-page',
@@ -21,6 +21,7 @@ export class BookDetailsPageComponent {
   private readonly booksRepository = inject(BooksRepository);
   private readonly seoService = inject(SeoService);
   private readonly cartFacade = inject(CartFacade);
+  private readonly translateService = inject(TranslateService);
   readonly languageService = inject(LanguageService);
   readonly authFacade = inject(AuthFacade);
   readonly book = signal<BookDetails | null>(null);
@@ -31,7 +32,6 @@ export class BookDetailsPageComponent {
   readonly quantity = signal(1);
   readonly cartMessage = signal<string | null>(null);
   readonly cartError = signal<string | null>(null);
-  readonly isArabic = computed(() => this.languageService.language() === 'ar');
   readonly isFavorite = computed(() => {
     const book = this.book();
     return book ? this.authFacade.favoriteIds().includes(book.id) : false;
@@ -80,9 +80,7 @@ export class BookDetailsPageComponent {
       this.seoService.setPageSeo({
         title: isArabic ? `${book.title} | متجر نوفارا بوك` : `${book.title} | Novara Book Store`,
         description: this.seoService.truncateDescription(
-          isArabic
-            ? `${book.description} الكاتب: ${book.author}.`
-            : `${book.description} Author: ${book.author}.`
+          isArabic ? `${book.description} الكاتب: ${book.author}.` : `${book.description} Author: ${book.author}.`
         ),
         canonicalPath: `/books/${book.id}`,
         language,
@@ -167,9 +165,7 @@ export class BookDetailsPageComponent {
     }
 
     if (quantity <= 0 || quantity > book.quantity) {
-      this.cartError.set(
-        this.isArabic() ? 'الكمية المطلوبة غير متاحة حالياً.' : 'The requested quantity is not available.'
-      );
+      this.cartError.set(this.translateService.instant('BOOKS.DETAILS.STOCK_ERROR'));
       return;
     }
 
@@ -177,23 +173,11 @@ export class BookDetailsPageComponent {
 
     try {
       await this.cartFacade.addToCart(book.id, quantity);
-      this.cartMessage.set(
-        this.isArabic() ? 'تمت إضافة الكتاب إلى السلة بنجاح.' : 'The book was added to your cart successfully.'
-      );
+      this.cartMessage.set(this.translateService.instant('BOOKS.DETAILS.CART_SUCCESS'));
     } catch {
-      this.cartError.set(
-        this.isArabic() ? 'تعذر إضافة الكتاب إلى السلة حالياً.' : 'We could not add the book to your cart right now.'
-      );
+      this.cartError.set(this.translateService.instant('BOOKS.DETAILS.CART_ERROR'));
     } finally {
       this.cartLoading.set(false);
     }
-  }
-
-  favoriteLabel() {
-    if (this.isFavorite()) {
-      return this.isArabic() ? 'إزالة من المفضلة' : 'Remove favorite';
-    }
-
-    return this.isArabic() ? 'إضافة للمفضلة' : 'Add to favorites';
   }
 }

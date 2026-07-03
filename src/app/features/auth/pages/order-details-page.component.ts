@@ -1,5 +1,6 @@
 import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import QRCode from 'qrcode';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
@@ -11,7 +12,7 @@ import { AuthFacade } from '../auth.facade';
 
 @Component({
   selector: 'app-order-details-page',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './order-details-page.component.html',
   styleUrl: './order-details-page.component.css'
 })
@@ -20,6 +21,7 @@ export class OrderDetailsPageComponent {
   private readonly ordersRepository = inject(OrdersRepository);
   private readonly booksRepository = inject(BooksRepository);
   private readonly seoService = inject(SeoService);
+  private readonly translateService = inject(TranslateService);
   readonly authFacade = inject(AuthFacade);
   readonly languageService = inject(LanguageService);
   readonly loading = signal(true);
@@ -28,7 +30,6 @@ export class OrderDetailsPageComponent {
   readonly order = signal<Order | null>(null);
   readonly items = signal<OrderItemView[]>([]);
   readonly qrDataUrl = signal<string | null>(null);
-  readonly isArabic = computed(() => this.languageService.language() === 'ar');
   readonly totalAmount = computed(() => this.items().reduce((sum, item) => sum + item.lineTotal, 0));
   readonly totalBooks = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
   readonly totalCurrency = computed(() => this.items()[0]?.currency ?? 'YER');
@@ -52,17 +53,14 @@ export class OrderDetailsPageComponent {
 
   constructor() {
     effect(() => {
-      const language = this.languageService.language();
-      const isArabic = language === 'ar';
+      this.languageService.language();
       const orderId = this.route.snapshot.paramMap.get('id') ?? '';
 
       this.seoService.setPageSeo({
-        title: isArabic ? 'تفاصيل الطلب | متجر نوفارا بوك' : 'Order details | Novara Book Store',
-        description: isArabic
-          ? 'راجع تفاصيل طلبك وحالته الحالية داخل متجر نوفارا بوك.'
-          : 'Review your order details and current status at Novara Book Store.',
+        title: `${this.translateService.instant('ORDERS.DETAILS.EYEBROW')} | Novara Book Store`,
+        description: this.translateService.instant('ORDERS.DETAILS.TITLE'),
         canonicalPath: orderId ? `/orders/${orderId}` : '/orders',
-        language,
+        language: this.languageService.language(),
         robots: 'noindex,nofollow',
         includeSiteSchemas: false
       });
@@ -71,32 +69,28 @@ export class OrderDetailsPageComponent {
     void this.loadOrder();
   }
 
-  text(arabic: string, english: string) {
-    return this.isArabic() ? arabic : english;
-  }
-
   statusLabel(status: number) {
     switch (status) {
       case 0:
-        return this.text('ملغي', 'Cancelled');
+        return this.translateService.instant('ORDERS.STATUS.CANCELLED');
       case 2:
-        return this.text('تحت المعالجة', 'Processing');
+        return this.translateService.instant('ORDERS.STATUS.PROCESSING');
       case 3:
-        return this.text('تم التسليم', 'Delivered');
+        return this.translateService.instant('ORDERS.STATUS.DELIVERED');
       case 1:
       default:
-        return this.text('جديد', 'New');
+        return this.translateService.instant('ORDERS.STATUS.NEW');
     }
   }
 
   progressLabel(step: number) {
     switch (step) {
       case 1:
-        return this.text('جديد', 'New');
+        return this.translateService.instant('ORDERS.STATUS.NEW');
       case 2:
-        return this.text('تحت المعالجة', 'Processing');
+        return this.translateService.instant('ORDERS.STATUS.PROCESSING');
       case 3:
-        return this.text('تم التسليم', 'Delivered');
+        return this.translateService.instant('ORDERS.STATUS.DELIVERED');
       default:
         return '';
     }
@@ -104,10 +98,10 @@ export class OrderDetailsPageComponent {
 
   formatDate(value: Date | null) {
     if (!value) {
-      return this.text('قريباً', 'Soon');
+      return this.translateService.instant('ORDERS.SOON');
     }
 
-    return new Intl.DateTimeFormat(this.isArabic() ? 'ar-YE' : 'en-US', {
+    return new Intl.DateTimeFormat(this.languageService.language() === 'ar' ? 'ar-YE' : 'en-US', {
       dateStyle: 'medium',
       timeStyle: 'short'
     }).format(value);
@@ -122,9 +116,9 @@ export class OrderDetailsPageComponent {
 
     try {
       await navigator.clipboard.writeText(orderId);
-      this.copyMessage.set(this.text('تم نسخ رقم الطلب.', 'The order ID was copied.'));
+      this.copyMessage.set(this.translateService.instant('ORDERS.DETAILS.COPY_SUCCESS'));
     } catch {
-      this.copyMessage.set(this.text('تعذر نسخ رقم الطلب حالياً.', 'We could not copy the order ID right now.'));
+      this.copyMessage.set(this.translateService.instant('ORDERS.DETAILS.COPY_ERROR'));
     }
   }
 
@@ -147,7 +141,7 @@ export class OrderDetailsPageComponent {
     const userUid = this.authFacade.firebaseUser()?.uid;
 
     if (!orderId || !userUid) {
-      this.errorMessage.set(this.text('تعذر العثور على الطلب المطلوب.', 'We could not find the requested order.'));
+      this.errorMessage.set(this.translateService.instant('ORDERS.DETAILS.MISSING_ERROR'));
       this.loading.set(false);
       return;
     }
@@ -160,7 +154,7 @@ export class OrderDetailsPageComponent {
       const order = await this.ordersRepository.getOrderById(orderId);
 
       if (!order || order.userId !== userUid) {
-        this.errorMessage.set(this.text('هذا الطلب غير متاح لهذا الحساب.', 'This order is not available for this account.'));
+        this.errorMessage.set(this.translateService.instant('ORDERS.DETAILS.ACCESS_ERROR'));
         return;
       }
 
@@ -175,8 +169,8 @@ export class OrderDetailsPageComponent {
 
           return {
             id: bookId,
-            title: book?.title ?? this.text('كتاب غير متاح حالياً', 'Unavailable book'),
-            author: book?.author ?? this.text('بيانات غير متوفرة', 'Unknown details'),
+            title: book?.title ?? this.translateService.instant('ORDERS.DETAILS.UNAVAILABLE_BOOK'),
+            author: book?.author ?? this.translateService.instant('ORDERS.DETAILS.UNKNOWN_DETAILS'),
             coverImage: book?.coverImage || '/og-default.svg',
             currency: book?.currency ?? 'YER',
             price: book?.price ?? 0,
@@ -197,7 +191,7 @@ export class OrderDetailsPageComponent {
         })
       );
     } catch {
-      this.errorMessage.set(this.text('تعذر تحميل تفاصيل الطلب حالياً.', 'We could not load the order details right now.'));
+      this.errorMessage.set(this.translateService.instant('ORDERS.DETAILS.LOAD_ERROR'));
     } finally {
       this.loading.set(false);
     }

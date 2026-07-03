@@ -1,4 +1,4 @@
-﻿import { DOCUMENT, NgClass } from '@angular/common';
+import { DOCUMENT, NgClass } from '@angular/common';
 import { Component, HostListener, computed, inject, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -25,10 +25,16 @@ export class SiteHeaderComponent {
   readonly drawerOpen = signal(false);
   readonly profileMenuOpen = signal(false);
   readonly isMobileViewport = signal(window.innerWidth <= this.mobileBreakpoint);
-  readonly isArabic = computed(() => this.languageService.language() === 'ar');
   readonly currentLogo = computed(() =>
     this.themeService.resolvedTheme() === 'dark' ? '/brand/logo_dark.png' : '/brand/logo_lite.png'
   );
+  readonly userInitial = computed(
+    () => this.authFacade.appUser()?.fullName?.charAt(0) || this.authFacade.firebaseUser()?.displayName?.charAt(0) || 'N'
+  );
+  readonly drawerDisplayName = computed(
+    () => this.authFacade.appUser()?.fullName || this.authFacade.firebaseUser()?.displayName || ''
+  );
+  readonly drawerSubline = computed(() => this.authFacade.firebaseUser()?.email || '');
   readonly navigationItems = [
     { key: 'NAV.HOME', link: '/', fragment: undefined },
     { key: 'NAV.NEW', link: '/books/recent', fragment: undefined },
@@ -44,10 +50,6 @@ export class SiteHeaderComponent {
     this.themeService.setTheme(mode);
   }
 
-  userLabel(arabic: string, english: string) {
-    return this.isArabic() ? arabic : english;
-  }
-
   toggleProfileMenu() {
     this.profileMenuOpen.update((value) => !value);
   }
@@ -57,8 +59,9 @@ export class SiteHeaderComponent {
   }
 
   toggleDrawer() {
-    this.drawerOpen.update((value) => !value);
-    this.document.body.style.overflow = this.drawerOpen() ? 'hidden' : '';
+    const nextValue = !this.drawerOpen();
+    this.drawerOpen.set(nextValue);
+    this.document.body.style.overflow = nextValue ? 'hidden' : '';
   }
 
   closeDrawer() {
@@ -89,6 +92,10 @@ export class SiteHeaderComponent {
 
     if (!target.closest('.profile-menu')) {
       this.closeProfileMenu();
+    }
+
+    if (!target.closest('.drawer') && !target.closest('.menu-toggle')) {
+      this.closeDrawer();
     }
   }
 

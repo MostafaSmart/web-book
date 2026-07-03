@@ -1,5 +1,6 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { BooksRepository } from '../../../data-access/repositories/books.repository';
@@ -8,48 +9,35 @@ import { AuthFacade } from '../../auth/auth.facade';
 
 @Component({
   selector: 'app-favorites-page',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './favorites-page.component.html',
   styleUrl: './favorites-page.component.css'
 })
 export class FavoritesPageComponent {
   private readonly booksRepository = inject(BooksRepository);
   private readonly seoService = inject(SeoService);
+  private readonly translateService = inject(TranslateService);
   readonly authFacade = inject(AuthFacade);
   readonly languageService = inject(LanguageService);
   readonly books = signal<BookListItem[]>([]);
   readonly loading = signal(true);
   readonly updatingBookId = signal<string | null>(null);
-  readonly isArabic = computed(() => this.languageService.language() === 'ar');
-  readonly pageTitle = computed(() => (this.isArabic() ? 'مفضلتي' : 'My favorites'));
-  readonly pageCopy = computed(() =>
-    this.isArabic()
-      ? 'احتفظ بالكتب التي نالت إعجابك في مكان واحد للعودة إليها بسرعة.'
-      : 'Keep the books you love in one polished place and return to them quickly.'
-  );
 
   constructor() {
     effect(() => {
-      const language = this.languageService.language();
-      const isArabic = language === 'ar';
+      this.languageService.language();
 
       this.seoService.setPageSeo({
-        title: isArabic ? 'مفضلتي | متجر نوفارا بوك' : 'My Favorites | Novara Book Store',
-        description: isArabic
-          ? 'صفحة المفضلة الخاصة بك في متجر نوفارا بوك.'
-          : 'Your personal favorites page at Novara Book Store.',
+        title: `${this.translateService.instant('FAVORITES.TITLE')} | Novara Book Store`,
+        description: this.translateService.instant('FAVORITES.COPY'),
         canonicalPath: '/favorites',
-        language,
+        language: this.languageService.language(),
         robots: 'noindex,nofollow',
         includeSiteSchemas: false
       });
     });
 
     void this.loadFavorites();
-  }
-
-  text(arabic: string, english: string) {
-    return this.isArabic() ? arabic : english;
   }
 
   async removeFavorite(bookId: string, event?: Event) {

@@ -9,7 +9,7 @@ export class ThemeService {
   private readonly document = inject(DOCUMENT);
   private readonly mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
   readonly themeMode = signal<ThemeMode>(
-    (localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null) ?? 'system'
+    (localStorage.getItem(THEME_STORAGE_KEY) as ThemeMode | null) ?? 'light'
   );
   readonly resolvedTheme = computed<'light' | 'dark'>(() => {
     const mode = this.themeMode();
