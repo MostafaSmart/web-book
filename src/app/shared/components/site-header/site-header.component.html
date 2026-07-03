@@ -56,6 +56,13 @@
       </div>
 
       @if (authFacade.isLoggedIn()) {
+        <a routerLink="/cart" class="cart-chip" [attr.aria-label]="userLabel('السلة', 'Cart')">
+          <i class="fa-solid fa-bag-shopping"></i>
+          @if (cartFacade.itemCount() > 0) {
+            <span class="cart-chip__count">{{ cartFacade.itemCount() }}</span>
+          }
+        </a>
+
         <div class="profile-menu">
           <button
             type="button"
@@ -133,6 +140,9 @@
       @if (authFacade.isLoggedIn()) {
         <div class="drawer__account">
           <span class="drawer__account-title">{{ userLabel('الحساب', 'Account') }}</span>
+          <a routerLink="/cart" class="drawer__link" (click)="closeDrawer()">
+            {{ userLabel('السلة', 'Cart') }}
+          </a>
           <a routerLink="/favorites" class="drawer__link" (click)="closeDrawer()">
             {{ userLabel('مفضلتي', 'Favorites') }}
           </a>

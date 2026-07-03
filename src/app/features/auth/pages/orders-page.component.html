@@ -1,17 +1,55 @@
 <section class="container orders-page">
-  <div class="orders-card section-reveal">
-    <span class="eyebrow">{{ text('الطلبات', 'Orders') }}</span>
-    <h1>{{ text('إدارة الطلبات قريباً', 'Order management is coming soon') }}</h1>
+  <div class="orders-hero section-reveal">
+    <span class="eyebrow">{{ text('سجل الطلبات', 'Order history') }}</span>
+    <h1>{{ pageTitle() }}</h1>
     <p>
       {{
         text(
-          'نجهز حالياً تجربة الطلبات والتتبع بشكل متكامل. يمكنك الآن متابعة الكتب المفضلة وتحديث بيانات حسابك.',
-          'We are preparing a polished orders and tracking experience. For now, you can manage favorites and update your account details.'
+          'تابع كل طلباتك السابقة والحالية، وادخل إلى تفاصيل كل طلب لمعرفة حالته ورمز المتابعة الخاص به.',
+          'Track all your current and past orders, then open any order to view its status and tracking code.'
         )
       }}
     </p>
-    <a routerLink="/books/recent" class="orders-card__action">
-      {{ text('تصفح الكتب', 'Browse books') }}
-    </a>
   </div>
+
+  @if (errorMessage()) {
+    <p class="orders-banner is-error">{{ errorMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <div class="orders-empty">
+      <h2>{{ text('جاري تحميل الطلبات...', 'Loading your orders...') }}</h2>
+    </div>
+  } @else if (!orders().length) {
+    <div class="orders-empty section-reveal">
+      <h2>{{ text('لا توجد طلبات بعد', 'No orders yet') }}</h2>
+      <p>
+        {{
+          text(
+            'بعد إتمام أول طلب من السلة سيظهر هنا مع حالته وتفاصيله الكاملة.',
+            'Your orders will appear here after you place the first one from the cart.'
+          )
+        }}
+      </p>
+      <a routerLink="/books/recent" class="orders-link">
+        {{ text('تصفح الكتب', 'Browse books') }}
+      </a>
+    </div>
+  } @else {
+    <div class="orders-list stagger-grid">
+      @for (order of orders(); track order.id) {
+        <a class="order-card" [routerLink]="['/orders', order.id]">
+          <div class="order-card__top">
+            <strong>{{ shortCode(order.id) }}</strong>
+            <span class="order-card__status">{{ statusLabel(order.status) }}</span>
+          </div>
+          <p>{{ formatDate(order.createdAt) }}</p>
+          <div class="order-card__meta">
+            <span>{{ text('عدد الكتب', 'Books count') }}</span>
+            <strong>{{ itemCount(order) }}</strong>
+          </div>
+        </a>
+      }
+    </div>
+  }
 </section>

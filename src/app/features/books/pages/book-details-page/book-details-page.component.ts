@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { BooksRepository } from '../../../../data-access/repositories/books.repository';
+import { CartFacade } from '../../cart.facade';
 import { BookDetails } from '../../../../shared/models/book-details.model';
 import { AuthFacade } from '../../../auth/auth.facade';
 
@@ -19,12 +20,17 @@ export class BookDetailsPageComponent {
   private readonly router = inject(Router);
   private readonly booksRepository = inject(BooksRepository);
   private readonly seoService = inject(SeoService);
+  private readonly cartFacade = inject(CartFacade);
   readonly languageService = inject(LanguageService);
   readonly authFacade = inject(AuthFacade);
   readonly book = signal<BookDetails | null>(null);
   readonly loading = signal(true);
   readonly favoriteLoading = signal(false);
+  readonly cartLoading = signal(false);
   readonly showFullDescription = signal(false);
+  readonly quantity = signal(1);
+  readonly cartMessage = signal<string | null>(null);
+  readonly cartError = signal<string | null>(null);
   readonly isArabic = computed(() => this.languageService.language() === 'ar');
   readonly isFavorite = computed(() => {
     const book = this.book();
@@ -136,6 +142,50 @@ export class BookDetailsPageComponent {
       await this.authFacade.toggleFavorite(book.id);
     } finally {
       this.favoriteLoading.set(false);
+    }
+  }
+
+  updateQuantity(event: Event) {
+    const target = event.target as HTMLInputElement | null;
+    const nextValue = Number(target?.value ?? 1);
+    this.quantity.set(Number.isFinite(nextValue) && nextValue > 0 ? Math.floor(nextValue) : 1);
+  }
+
+  async addToCart() {
+    const book = this.book();
+    const quantity = this.quantity();
+    this.cartMessage.set(null);
+    this.cartError.set(null);
+
+    if (!book) {
+      return;
+    }
+
+    if (!this.authFacade.isLoggedIn()) {
+      await this.router.navigate(['/auth/login']);
+      return;
+    }
+
+    if (quantity <= 0 || quantity > book.quantity) {
+      this.cartError.set(
+        this.isArabic() ? 'الكمية المطلوبة غير متاحة حالياً.' : 'The requested quantity is not available.'
+      );
+      return;
+    }
+
+    this.cartLoading.set(true);
+
+    try {
+      await this.cartFacade.addToCart(book.id, quantity);
+      this.cartMessage.set(
+        this.isArabic() ? 'تمت إضافة الكتاب إلى السلة بنجاح.' : 'The book was added to your cart successfully.'
+      );
+    } catch {
+      this.cartError.set(
+        this.isArabic() ? 'تعذر إضافة الكتاب إلى السلة حالياً.' : 'We could not add the book to your cart right now.'
+      );
+    } finally {
+      this.cartLoading.set(false);
     }
   }
 

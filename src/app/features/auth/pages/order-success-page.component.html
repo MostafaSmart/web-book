@@ -1,0 +1,28 @@
+<section class="container order-success">
+  <div class="order-success__panel section-reveal">
+    <span class="eyebrow">{{ text('تمت العملية بنجاح', 'Order completed') }}</span>
+    <h1>{{ text('تم استلام طلبك بنجاح', 'Your order was placed successfully') }}</h1>
+    <p>
+      {{
+        text(
+          'سيقوم فريق المتجر بمراجعة الطلب والتواصل معك عند الحاجة. يمكنك الآن فتح تفاصيل الطلب لمتابعة حالته.',
+          'The store team will review your order and contact you if needed. You can now open the order details to track it.'
+        )
+      }}
+    </p>
+
+    <div class="order-success__code">
+      <span>{{ text('رقم الطلب', 'Order ID') }}</span>
+      <strong>{{ orderId }}</strong>
+    </div>
+
+    <div class="order-success__actions">
+      <a [routerLink]="['/orders', orderId]" class="order-success__action">
+        {{ text('الانتقال لتفاصيل الطلب', 'Go to order details') }}
+      </a>
+      <a routerLink="/" class="order-success__action is-secondary">
+        {{ text('الرجوع إلى الرئيسية', 'Back to home') }}
+      </a>
+    </div>
+  </div>
+</section>

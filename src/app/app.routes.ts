@@ -79,6 +79,14 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'cart',
+        canActivate: [authRequiredGuard],
+        loadComponent: () =>
+          import('./features/books/pages/cart-page.component').then(
+            (m) => m.CartPageComponent
+          )
+      },
+      {
         path: 'account',
         canActivate: [authRequiredGuard],
         loadComponent: () =>
@@ -92,6 +100,22 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./features/auth/pages/orders-page.component').then(
             (m) => m.OrdersPageComponent
+          )
+      },
+      {
+        path: 'orders/success/:id',
+        canActivate: [authRequiredGuard],
+        loadComponent: () =>
+          import('./features/auth/pages/order-success-page.component').then(
+            (m) => m.OrderSuccessPageComponent
+          )
+      },
+      {
+        path: 'orders/:id',
+        canActivate: [authRequiredGuard],
+        loadComponent: () =>
+          import('./features/auth/pages/order-details-page.component').then(
+            (m) => m.OrderDetailsPageComponent
           )
       }
     ]

@@ -79,6 +79,30 @@ export class BooksRepository {
     return snapshot.exists() ? mapBookDetails(snapshot.id, snapshot.data()) : null;
   }
 
+  async getBookDetailsByIds(ids: string[]): Promise<BookDetails[]> {
+    if (!ids.length) {
+      return [];
+    }
+
+    const chunks = Array.from({ length: Math.ceil(ids.length / 10) }, (_, index) =>
+      ids.slice(index * 10, index * 10 + 10)
+    );
+    const snapshots = await Promise.all(
+      chunks.map((chunk) =>
+        getDocs(
+          query(
+            collection(this.firestore, 'books'),
+            where(documentId(), 'in', chunk)
+          )
+        )
+      )
+    );
+
+    return snapshots
+      .flatMap((snapshot) => snapshot.docs)
+      .map((item) => mapBookDetails(item.id, item.data()));
+  }
+
   async getBooksByIds(ids: string[]): Promise<BookListItem[]> {
     if (!ids.length) {
       return [];

@@ -7,6 +7,7 @@ import { ThemeMode } from '../../../core/models/theme-mode.type';
 import { LanguageService } from '../../../core/services/language.service';
 import { ThemeService } from '../../../core/services/theme.service';
 import { AuthFacade } from '../../../features/auth/auth.facade';
+import { CartFacade } from '../../../features/books/cart.facade';
 
 @Component({
   selector: 'app-site-header',
@@ -18,6 +19,7 @@ export class SiteHeaderComponent {
   private readonly document = inject(DOCUMENT);
   private readonly mobileBreakpoint = 960;
   readonly authFacade = inject(AuthFacade);
+  readonly cartFacade = inject(CartFacade);
   readonly languageService = inject(LanguageService);
   readonly themeService = inject(ThemeService);
   readonly drawerOpen = signal(false);

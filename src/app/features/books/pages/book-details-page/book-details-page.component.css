@@ -61,6 +61,19 @@
   flex-wrap: wrap;
 }
 
+.purchase-box__feedback {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.purchase-box__feedback.is-success {
+  color: #2e8b57;
+}
+
+.purchase-box__feedback.is-error {
+  color: #d05c5c;
+}
+
 .favorite-button {
   display: inline-flex;
   align-items: center;

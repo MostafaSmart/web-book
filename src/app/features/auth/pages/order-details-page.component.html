@@ -1,0 +1,126 @@
+<section class="container order-details-page">
+  @if (loading()) {
+    <div class="order-card order-state">
+      <h1>{{ text('جاري تحميل تفاصيل الطلب...', 'Loading order details...') }}</h1>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="order-card order-state">
+      <h1>{{ text('تعذر عرض الطلب', 'Unable to display this order') }}</h1>
+      <p>{{ errorMessage() }}</p>
+      <a routerLink="/orders" class="order-action">{{ text('العودة إلى طلباتي', 'Back to my orders') }}</a>
+    </div>
+  } @else if (order(); as currentOrder) {
+    <div class="order-hero section-reveal">
+      <div>
+        <span class="eyebrow">{{ text('تفاصيل الطلب', 'Order details') }}</span>
+        <h1>{{ text('متابعة الطلب', 'Track your order') }}</h1>
+        <p>{{ formatDate(currentOrder.createdAt) }}</p>
+      </div>
+      <div class="order-hero__meta">
+        <span>{{ statusLabel(currentOrder.status) }}</span>
+        <strong>#{{ currentOrder.id.slice(-8) }}</strong>
+      </div>
+    </div>
+
+    @if (currentOrder.status === 0) {
+      <div class="order-card order-cancelled">
+        <strong>{{ text('تم إلغاء هذا الطلب', 'This order was cancelled') }}</strong>
+      </div>
+    } @else {
+      <div class="order-card order-progress">
+        @for (step of [1, 2, 3]; track step) {
+          <div class="order-progress__step" [class.is-active]="progressStep() >= step">
+            <span>{{ step }}</span>
+            <strong>{{ progressLabel(step) }}</strong>
+          </div>
+        }
+      </div>
+    }
+
+    <div class="order-layout">
+      <div class="order-main">
+        <div class="order-card order-items">
+          <div class="order-card__header">
+            <h2>{{ text('الكتب المطلوبة', 'Requested books') }}</h2>
+            <span>{{ totalBooks() }} {{ text('كتاب', 'items') }}</span>
+          </div>
+
+          @for (item of items(); track item.id) {
+            <article class="order-item">
+              <img [src]="item.coverImage" [alt]="item.title" />
+              <div class="order-item__body">
+                <h3>{{ item.title }}</h3>
+                <p>{{ item.author }}</p>
+                <div class="order-item__meta">
+                  <span>{{ text('الكمية', 'Quantity') }}: {{ item.quantity }}</span>
+                  <strong>{{ item.lineTotal }} {{ item.currency }}</strong>
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+
+        <div class="order-card order-address">
+          <h2>{{ text('بيانات الطلب', 'Order information') }}</h2>
+          <div class="order-address__grid">
+            <div>
+              <span>{{ text('المحافظة', 'Governorate') }}</span>
+              <strong>{{ currentOrder.address.governorate }}</strong>
+            </div>
+            <div>
+              <span>{{ text('رقم التواصل', 'Contact phone') }}</span>
+              <strong>{{ currentOrder.address.contactPhone || text('غير محدد', 'Not provided') }}</strong>
+            </div>
+            <div>
+              <span>{{ text('العنوان', 'Address line') }}</span>
+              <strong>{{ currentOrder.address.addressLine || text('غير محدد', 'Not provided') }}</strong>
+            </div>
+            <div>
+              <span>{{ text('الملاحظات', 'Notes') }}</span>
+              <strong>{{ currentOrder.address.notes || text('لا توجد ملاحظات', 'No notes added') }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="order-side">
+        <div class="order-card order-summary">
+          <h2>{{ text('الملخص', 'Summary') }}</h2>
+          <div class="order-summary__row">
+            <span>{{ text('الحالة', 'Status') }}</span>
+            <strong>{{ statusLabel(currentOrder.status) }}</strong>
+          </div>
+          <div class="order-summary__row">
+            <span>{{ text('الإجمالي المتوقع', 'Estimated total') }}</span>
+            <strong>{{ totalAmount() }} {{ totalCurrency() }}</strong>
+          </div>
+        </div>
+
+        <div class="order-card order-id">
+          <div class="order-card__header">
+            <h2>{{ text('رقم الطلب', 'Order ID') }}</h2>
+            <button type="button" class="order-text-button" (click)="copyOrderId()">
+              {{ text('نسخ', 'Copy') }}
+            </button>
+          </div>
+          <code>{{ currentOrder.id }}</code>
+          @if (copyMessage()) {
+            <p class="order-copy-message">{{ copyMessage() }}</p>
+          }
+        </div>
+
+        <div class="order-card order-qr">
+          <div class="order-card__header">
+            <h2>QR Code</h2>
+            <button type="button" class="order-text-button" (click)="downloadQr()">
+              {{ text('حفظ الصورة', 'Save image') }}
+            </button>
+          </div>
+          @if (qrDataUrl()) {
+            <img [src]="qrDataUrl()!" [alt]="currentOrder.id" />
+          }
+        </div>
+      </aside>
+    </div>
+  }
+</section>

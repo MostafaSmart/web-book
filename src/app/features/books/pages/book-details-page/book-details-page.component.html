@@ -39,10 +39,18 @@
         <div class="purchase-box">
           <label>
             {{ 'BOOKS.DETAILS.QUANTITY' | translate }}
-            <input type="number" min="1" [max]="item.quantity" value="1" />
+            <input type="number" min="1" [max]="item.quantity" [value]="quantity()" (input)="updateQuantity($event)" />
           </label>
+          @if (cartMessage()) {
+            <p class="purchase-box__feedback is-success">{{ cartMessage() }}</p>
+          }
+          @if (cartError()) {
+            <p class="purchase-box__feedback is-error">{{ cartError() }}</p>
+          }
           <div class="purchase-box__actions">
-            <button type="button" class="btn btn--primary">{{ 'BOOKS.DETAILS.ORDER' | translate }}</button>
+            <button type="button" class="btn btn--primary" [disabled]="cartLoading()" (click)="addToCart()">
+              {{ cartLoading() ? (isArabic() ? 'جاري الإضافة...' : 'Adding...') : (isArabic() ? 'إضافة للسلة' : 'Add to cart') }}
+            </button>
             <button
               type="button"
               class="favorite-button"

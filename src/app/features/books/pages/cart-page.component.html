@@ -1,0 +1,207 @@
+<section class="container cart-page">
+  <div class="cart-hero section-reveal">
+    <span class="eyebrow">{{ text('سلة التسوق', 'Shopping cart') }}</span>
+    <h1>{{ text('راجع طلبك قبل الإتمام', 'Review your order before checkout') }}</h1>
+    <p>
+      {{
+        text(
+          'يمكنك تعديل الكميات وحذف الكتب ثم الانتقال لإدخال بيانات العنوان والملاحظات.',
+          'Adjust quantities, remove books, then continue to your delivery details.'
+        )
+      }}
+    </p>
+  </div>
+
+  <div class="cart-stepper section-reveal">
+    <button type="button" class="cart-step" [class.is-active]="step() === 1" (click)="goToStep(1)">
+      <span>1</span>
+      <div>
+        <strong>{{ text('مراجعة السلة', 'Review cart') }}</strong>
+
+      </div>
+    </button>
+    <button
+      type="button"
+      class="cart-step"
+      [class.is-active]="step() === 2"
+      [disabled]="!canContinue()"
+      (click)="goToStep(2)"
+    >
+      <span>2</span>
+      <div>
+        <strong>{{ text('العنوان والملاحظات', 'Address and notes') }}</strong>
+      </div>
+    </button>
+  </div>
+
+  @if (errorMessage()) {
+    <p class="cart-banner is-error">{{ errorMessage() }}</p>
+  }
+
+  @if (successMessage()) {
+    <p class="cart-banner is-success">{{ successMessage() }}</p>
+  }
+
+  @if (loading()) {
+    <div class="cart-panel cart-state">
+      <h2>{{ text('جاري تحميل السلة...', 'Loading your cart...') }}</h2>
+    </div>
+  } @else if (!hasItems()) {
+    <div class="cart-panel cart-state section-reveal">
+      <h2>{{ text('السلة فارغة حالياً', 'Your cart is empty') }}</h2>
+      <p>
+        {{
+          text(
+            'ابدأ بتصفح الكتب وأضف ما يناسبك، وستظهر العناصر هنا مباشرة.',
+            'Start browsing books and add what you love. Your selections will appear here.'
+          )
+        }}
+      </p>
+      <a routerLink="/books/recent" class="cart-action">
+        {{ text('تصفح الكتب', 'Browse books') }}
+      </a>
+    </div>
+  } @else if (step() === 1) {
+    <div class="cart-layout">
+      <div class="cart-panel cart-list">
+        @for (item of items(); track item.id) {
+          <article class="cart-item section-reveal">
+            <a [routerLink]="['/books', item.id]" class="cart-item__media">
+              <img [src]="item.coverImage" [alt]="item.title" />
+            </a>
+
+            <div class="cart-item__content">
+              <div class="cart-item__heading">
+                <div>
+                  <h2>{{ item.title }}</h2>
+                  <p>{{ item.author }}</p>
+                </div>
+                <button
+                  type="button"
+                  class="cart-item__remove"
+                  [disabled]="updatingBookId() === item.id"
+                  (click)="removeItem(item.id)"
+                >
+                  {{ text('حذف', 'Remove') }}
+                </button>
+              </div>
+
+              <div class="cart-item__meta">
+                <strong>{{ item.price }} {{ item.currency }}</strong>
+                <span>{{ text('المتوفر:', 'Available:') }} {{ item.availableQuantity }}</span>
+              </div>
+
+              <div class="cart-item__actions">
+                <label>
+                  <span>{{ text('الكمية', 'Quantity') }}</span>
+                  <input
+                    type="number"
+                    min="0"
+                    [value]="item.requestedQuantity"
+                    [disabled]="updatingBookId() === item.id"
+                    (change)="updateQuantity(item, $any($event.target).value)"
+                  />
+                </label>
+
+                <div class="cart-item__line-total">
+                  <span>{{ text('الإجمالي', 'Line total') }}</span>
+                  <strong>{{ item.lineTotal }} {{ item.currency }}</strong>
+                </div>
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+
+      <aside class="cart-panel cart-summary">
+        <h2>{{ text('ملخص الطلب', 'Order summary') }}</h2>
+        <div class="cart-summary__row">
+          <span>{{ text('عدد الكتب', 'Books count') }}</span>
+          <strong>{{ totalBooks() }}</strong>
+        </div>
+        <div class="cart-summary__row">
+          <span>{{ text('الإجمالي المتوقع', 'Estimated total') }}</span>
+          <strong>{{ totalAmount() }} {{ items()[0].currency }}</strong>
+        </div>
+        <button type="button" class="cart-action" (click)="goToStep(2)">
+          {{ text('التالي', 'Continue') }}
+        </button>
+      </aside>
+    </div>
+  } @else {
+    <div class="cart-layout">
+      <form class="cart-panel checkout-form" [formGroup]="checkoutForm" (ngSubmit)="submitOrder()">
+        <div class="checkout-form__header">
+          <h2>{{ text('بيانات الاستلام', 'Delivery details') }}</h2>
+          <p>
+            {{
+              text(
+                'أدخل البيانات الأساسية حتى يتمكن فريق المتجر من مراجعة طلبك والتواصل معك.',
+                'Add the basic details so the store team can review and follow up on your order.'
+              )
+            }}
+          </p>
+        </div>
+
+        <label>
+          <span>{{ text('المحافظة', 'Governorate') }}</span>
+          <select formControlName="governorate">
+            @for (governorate of governorates; track governorate.value) {
+              <option [value]="governorate.value">{{ governorateLabel(governorate) }}</option>
+            }
+          </select>
+        </label>
+
+        <label>
+          <span>{{ text('العنوان النصي', 'Address line') }}</span>
+          <input
+            type="text"
+            formControlName="addressLine"
+            [placeholder]="text('مثال: شارع الجامعة - جوار المكتبة', 'Example: University Street - next to the library')"
+          />
+        </label>
+
+        <label>
+          <span>{{ text('رقم التواصل', 'Contact phone') }}</span>
+          <input
+            type="tel"
+            formControlName="contactPhone"
+            [placeholder]="text('رقم إضافي للتواصل إن وجد', 'Optional follow-up phone number')"
+          />
+        </label>
+
+        <label>
+          <span>{{ text('ملاحظات', 'Notes') }}</span>
+          <textarea
+            rows="5"
+            formControlName="notes"
+            [placeholder]="text('أي ملاحظات إضافية متعلقة بالتوصيل أو الطلب', 'Any extra notes for delivery or the order')"
+          ></textarea>
+        </label>
+
+        <div class="checkout-form__actions">
+          <button type="button" class="cart-action is-secondary" (click)="goToStep(1)">
+            {{ text('رجوع', 'Back') }}
+          </button>
+          <button type="submit" class="cart-action" [disabled]="saving()">
+            {{ saving() ? text('جارٍ إتمام الطلب...', 'Completing order...') : text('إتمام الطلب', 'Place order') }}
+          </button>
+        </div>
+      </form>
+
+      <aside class="cart-panel cart-summary">
+        <h2>{{ text('ملخص السلة', 'Cart summary') }}</h2>
+        @for (item of items(); track item.id) {
+          <div class="cart-summary__item">
+            <span>{{ item.title }}</span>
+            <strong>{{ item.requestedQuantity }} × {{ item.price }}</strong>
+          </div>
+        }
+        <div class="cart-summary__row is-total">
+          <span>{{ text('الإجمالي المتوقع', 'Estimated total') }}</span>
+          <strong>{{ totalAmount() }} {{ items()[0].currency }}</strong>
+        </div>
+      </aside>
+    </div>
+  }
+</section>
