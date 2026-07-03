@@ -1,0 +1,45 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#04131B"/>
+  <rect width="1200" height="630" fill="url(#paint0_radial)" fill-opacity="0.95"/>
+  <rect width="1200" height="630" fill="url(#paint1_linear)"/>
+  <g opacity="0.18">
+    <circle cx="1055" cy="95" r="175" fill="#18B5C8"/>
+    <circle cx="116" cy="542" r="188" fill="#0B5F7B"/>
+  </g>
+  <rect x="72" y="82" width="1056" height="466" rx="28" fill="white" fill-opacity="0.06" stroke="white" stroke-opacity="0.1"/>
+  <g filter="url(#filter0_d)">
+    <rect x="114" y="152" width="126" height="126" rx="28" fill="white" fill-opacity="0.12"/>
+    <path d="M149 184H205.857C216.981 184 226 193.019 226 204.143V244.857C226 255.981 216.981 265 205.857 265H149V184Z" fill="white"/>
+    <path d="M144 184H157.143C168.267 184 177.286 193.019 177.286 204.143V265H144V184Z" fill="#077398"/>
+    <path d="M186.143 198.571H208.286" stroke="#077398" stroke-width="9" stroke-linecap="round"/>
+    <path d="M186.143 220.714H208.286" stroke="#077398" stroke-width="9" stroke-linecap="round"/>
+    <path d="M186.143 242.857H199.429" stroke="#077398" stroke-width="9" stroke-linecap="round"/>
+  </g>
+  <text x="292" y="230" fill="white" font-size="62" font-family="Cairo, Arial, sans-serif" font-weight="700">متجر نوفارا بوك</text>
+  <text x="292" y="302" fill="#D8EEF4" font-size="31" font-family="Cairo, Arial, sans-serif" font-weight="400">
+    وجهتك للكتب الورقية، الإضافات الجديدة، والأقسام المنظمة بتجربة أنيقة وسريعة.
+  </text>
+  <text x="292" y="364" fill="#93D8E6" font-size="27" font-family="Arial, sans-serif" font-weight="600">NOVARABOOK.COM</text>
+  <rect x="292" y="409" width="242" height="58" rx="16" fill="#077398"/>
+  <text x="336" y="447" fill="white" font-size="28" font-family="Cairo, Arial, sans-serif" font-weight="700">اكتشف عالم الكتب</text>
+  <defs>
+    <filter id="filter0_d" x="98" y="144" width="148" height="146" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="6"/>
+      <feGaussianBlur stdDeviation="8"/>
+      <feComposite in2="hardAlpha" operator="out"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0.0901961 0 0 0 0 0.117647 0 0 0 0.28 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow" result="shape"/>
+    </filter>
+    <radialGradient id="paint0_radial" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(916 101) rotate(131.634) scale(684.344 1037.36)">
+      <stop stop-color="#0C819C"/>
+      <stop offset="1" stop-color="#04131B"/>
+    </radialGradient>
+    <linearGradient id="paint1_linear" x1="34" y1="46" x2="1085" y2="578" gradientUnits="userSpaceOnUse">
+      <stop stop-color="white" stop-opacity="0.03"/>
+      <stop offset="1" stop-color="white" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+</svg>

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /auth/
+Disallow: /favorites
+Disallow: /account
+Disallow: /orders
+Disallow: /search
+
+Sitemap: https://novarabook.com/sitemap.xml
