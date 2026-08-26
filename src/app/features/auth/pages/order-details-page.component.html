@@ -54,10 +54,12 @@
               <img [src]="item.coverImage" [alt]="item.title" />
               <div class="order-item__body">
                 <h3>{{ item.title }}</h3>
-                <p>{{ item.author }}</p>
+                <p>{{ item.authorName }}</p>
                 <div class="order-item__meta">
                   <span>{{ 'ORDERS.DETAILS.QUANTITY' | translate }}: {{ item.quantity }}</span>
-                  <strong>{{ item.lineTotal }} {{ item.currency }}</strong>
+                  @if (item.hasPrice) {
+                    <strong>{{ item.lineTotal }} {{ item.currency }}</strong>
+                  }
                 </div>
               </div>
             </article>
@@ -94,10 +96,14 @@
             <span>{{ 'ORDERS.DETAILS.STATUS_LABEL' | translate }}</span>
             <strong>{{ statusLabel(currentOrder.status) }}</strong>
           </div>
-          <div class="order-summary__row">
-            <span>{{ 'ORDERS.DETAILS.ESTIMATED_TOTAL' | translate }}</span>
-            <strong>{{ totalAmount() }} {{ totalCurrency() }}</strong>
-          </div>
+          @if (!hasUnpricedItems()) {
+            <div class="order-summary__row">
+              <span>{{ 'ORDERS.DETAILS.ESTIMATED_TOTAL' | translate }}</span>
+              <strong>{{ totalAmount() }} {{ totalCurrency() }}</strong>
+            </div>
+          } @else {
+            <p class="order-copy-message feedback-pop">{{ 'ORDERS.DETAILS.TOTAL_UNAVAILABLE' | translate }}</p>
+          }
         </div>
 
         <div class="order-card order-id">

@@ -4,38 +4,81 @@
 @import '@fontsource/cairo/800.css';
 
 :root {
-  --brand: #077398;
-  --brand-strong: #04516c;
-  --background: #f5f7fb;
-  --surface: #ffffff;
-  --surface-raised: #eaf3f6;
-  --text: #15242b;
-  --muted: #5f737d;
-  --border: rgba(17, 50, 61, 0.12);
-  --shadow: 0 24px 60px rgba(4, 34, 46, 0.12);
-  --shadow-soft: 0 14px 32px rgba(10, 46, 59, 0.08);
-  --radius-sm: 0.55rem;
-  --radius-md: 0.9rem;
-  --radius-lg: 1.15rem;
-  --radius-xl: 1.4rem;
-  --radius-pill: 999px;
-  --motion-duration: 420ms;
-  --motion-duration-fast: 220ms;
-  --motion-duration-slow: 520ms;
-  --motion-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Core Brand & Primary (Material 3 Seed Tones) */
+  --brand: #0f6385;               /* Primary: تم تفتيحه ليصبح أكثر حيوية */
+  --brand-strong: #004d6a;        /* Primary Container / Deep Tone */
+  --on-brand: #ffffff;            /* On Primary (نص فوق الأساسي) */
+  --brand-container: #c4e7ff;     /* Primary Container */
+  --on-brand-container: #001e2c;  /* On Primary Container */
+
+  /* Secondary & Variant Tones */
+  --secondary: #4c616c;           /* Secondary */
+  --secondary-container: #cfe6f3; /* Secondary Container */
+  --on-secondary-container: #081e27;
+
+  /* Background & Surfaces (Light Theme) */
+  --background: #f6f9fc;          /* Surface / Background */
+  --on-background: #171c1f;       /* On Background */
+  --surface: #ffffff;             /* Surface Lowest / Card */
+  --surface-raised: #edf2f7;      /* Surface Container Low */
+  --surface-variant: #dbe4e9;      /* Surface Variant */
+
+  /* Text & Muted (On Surface Tones) */
+  --text: #171c1f;                /* On Surface */
+  --muted: #40484c;               /* On Surface Variant / Medium Contrast */
+  --border: #bfc8ce;              /* Outline / Border Tone */
+  --border-subtle: #e0e8ed;       /* Outline Variant */
+
+  /* Shadows (M3 Elevation Tones) */
+  --shadow: 0 20px 48px rgba(15, 35, 45, 0.08);
+  --shadow-soft: 0 8px 24px rgba(15, 35, 45, 0.05);
+
+  /* Radii & Motion (M3 Standard Scales) */
+  --radius-sm: 0.5rem;   /* 8px */
+  --radius-md: 0.75rem;  /* 12px */
+  --radius-lg: 1rem;     /* 16px */
+  --radius-xl: 1.75rem;  /* 28px - M3 Extra Large Shape */
+  --radius-pill: 9999px;
+
+  --motion-duration: 400ms;
+  --motion-duration-fast: 200ms;
+  --motion-duration-slow: 500ms;
+  --motion-ease: cubic-bezier(0.2, 0.0, 0.0, 1.0); /* M3 Emphasized Deceleration */
 }
 
+/* ===================================================
+   Dark Theme (Material 3 Dark Palette)
+   =================================================== */
 :root[data-theme='dark'] {
-  --background: #07141a;
-  --surface: #0c1d25;
-  --surface-raised: #132833;
-  --text: #edf5f8;
-  --muted: #9cb3be;
-  --border: rgba(186, 223, 235, 0.12);
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.34);
-  --shadow-soft: 0 14px 32px rgba(0, 0, 0, 0.22);
-}
+  /* Core Brand & Primary (Dark Tones) */
+  --brand: #7fd0ff;               /* Primary Dark (فاتح ومريح للعين في التباين العالي) */
+  --brand-strong: #004d6a;        /* Active/Pressed State Tone */
+  --on-brand: #00344a;            /* On Primary Dark */
+  --brand-container: #004d6a;     /* Primary Container Dark */
+  --on-brand-container: #c4e7ff;  /* On Primary Container Dark */
 
+  /* Secondary Tones */
+  --secondary: #b3cad7;
+  --secondary-container: #354954;
+  --on-secondary-container: #cfe6f3;
+
+  /* Background & Surfaces (M3 Tonal Dark Surfaces) */
+  --background: #0f1417;          /* Surface / Background */
+  --on-background: #e1e3e6;       /* On Background */
+  --surface: #13181b;             /* Surface Container / Card */
+  --surface-raised: #1c2226;      /* Surface Container High */
+  --surface-variant: #40484c;      /* Surface Variant */
+
+  /* Text & Muted */
+  --text: #e1e3e6;                /* On Surface Dark */
+  --muted: #8e989d;               /* On Surface Variant Dark */
+  --border: #40484c;              /* Outline Dark */
+  --border-subtle: #273136;       /* Outline Variant Dark */
+
+  /* Shadows */
+  --shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
+  --shadow-soft: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
 *,
 *::before,
 *::after {

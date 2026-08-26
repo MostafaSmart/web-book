@@ -2,6 +2,7 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import QRCode from 'qrcode';
+import { hasDisplayPrice } from '../../../core/utils/display-price';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { BooksRepository } from '../../../data-access/repositories/books.repository';
@@ -32,7 +33,8 @@ export class OrderDetailsPageComponent {
   readonly qrDataUrl = signal<string | null>(null);
   readonly totalAmount = computed(() => this.items().reduce((sum, item) => sum + item.lineTotal, 0));
   readonly totalBooks = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
-  readonly totalCurrency = computed(() => this.items()[0]?.currency ?? 'YER');
+  readonly hasUnpricedItems = computed(() => this.items().some((item) => !item.hasPrice));
+  readonly totalCurrency = computed(() => this.items().find((item) => item.hasPrice)?.currency ?? 'YER');
   readonly progressStep = computed(() => {
     const status = this.order()?.status ?? 1;
 
@@ -170,10 +172,11 @@ export class OrderDetailsPageComponent {
           return {
             id: bookId,
             title: book?.title ?? this.translateService.instant('ORDERS.DETAILS.UNAVAILABLE_BOOK'),
-            author: book?.author ?? this.translateService.instant('ORDERS.DETAILS.UNKNOWN_DETAILS'),
+            authorName: book?.authorName ?? this.translateService.instant('ORDERS.DETAILS.UNKNOWN_DETAILS'),
             coverImage: book?.coverImage || '/og-default.svg',
             currency: book?.currency ?? 'YER',
             price: book?.price ?? 0,
+            hasPrice: hasDisplayPrice(book?.price),
             quantity,
             lineTotal: (book?.price ?? 0) * quantity
           } satisfies OrderItemView;

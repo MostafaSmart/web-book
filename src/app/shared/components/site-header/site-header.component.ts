@@ -39,6 +39,7 @@ export class SiteHeaderComponent {
     { key: 'NAV.HOME', link: '/', fragment: undefined },
     { key: 'NAV.NEW', link: '/books/recent', fragment: undefined },
     { key: 'NAV.CATEGORIES', link: '/categories', fragment: undefined },
+    { key: 'NAV.AUTHORS', link: '/authors', fragment: undefined },
     { key: 'NAV.SEARCH', link: '/search', fragment: undefined }
   ];
 

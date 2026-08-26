@@ -1,0 +1,131 @@
+.book-card {
+  position: relative;
+  display: flex;           /* بدل block */
+  flex-direction: column;
+
+  height: 100%;            /* مهم */
+
+  color: inherit;
+  text-decoration: none;
+  background: var(--surface);
+
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+
+  box-shadow: var(--shadow-soft);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.book-card img {
+  width: 100%;
+  aspect-ratio: 0.78;
+  object-fit: cover;
+}
+
+.book-card__body {
+  flex: 1;                 /* يأخذ المساحة المتبقية */
+  display: flex;
+  flex-direction: column;
+
+  padding: 1rem;
+}
+
+.book-card__meta {
+  margin-top: auto; /* يدفع التقييم والسعر للأسفل */
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.9rem;
+}
+
+/*.book-card__meta {*/
+/*  display: flex;*/
+/*  justify-content: space-between;*/
+/*  gap: 1rem;*/
+/*  font-size: 0.9rem;*/
+/*}*/
+
+.book-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+
+
+.book-card__favorite {
+  position: absolute;
+  top: 0.55rem;
+  inset-inline-end: 0.55rem;
+
+  width: 2rem;
+  height: 2rem;
+
+  display: grid;
+  place-items: center;
+
+  border: 0;
+  border-radius: 999px;
+
+  background: color-mix(
+    in srgb,
+    var(--surface) 82%,
+    transparent
+  );
+
+  color: #d85f6b;
+  cursor: pointer;
+
+  z-index: 1;
+}
+
+.book-card__favorite:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+
+.book-card__body h3 {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.book-card__body p {
+  margin: 0.25rem 0 0.6rem;
+  color: var(--muted);
+}
+
+
+
+@media (max-width: 640px) {
+  .book-card {
+    border-radius: var(--radius-md);
+  }
+
+  .book-card__body {
+    padding: 0.5rem;
+  }
+
+  .book-card__body h3 {
+    font-size: 0.72rem;
+  }
+
+  .book-card__body p,
+  .book-card__meta {
+    font-size: 0.63rem;
+  }
+
+  .book-card__meta {
+    display: grid;
+    gap: 0.12rem;
+  }
+
+  .book-card__favorite {
+    width: 1.7rem;
+    height: 1.7rem;
+    top: 0.35rem;
+    inset-inline-end: 0.35rem;
+  }
+}

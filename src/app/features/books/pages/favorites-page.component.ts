@@ -1,17 +1,19 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { hasDisplayPrice } from '../../../core/utils/display-price';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { BooksRepository } from '../../../data-access/repositories/books.repository';
 import { BookListItem } from '../../../shared/models/book-list-item.model';
 import { AuthFacade } from '../../auth/auth.facade';
+import { BookCardComponent } from '../../../shared/components/items/book-card/book-card.component';
 
 @Component({
   selector: 'app-favorites-page',
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, BookCardComponent],
   templateUrl: './favorites-page.component.html',
-  styleUrl: './favorites-page.component.css'
+  styleUrl: './favorites-page.component.css',
 })
 export class FavoritesPageComponent {
   private readonly booksRepository = inject(BooksRepository);
@@ -19,6 +21,7 @@ export class FavoritesPageComponent {
   private readonly translateService = inject(TranslateService);
   readonly authFacade = inject(AuthFacade);
   readonly languageService = inject(LanguageService);
+  readonly hasDisplayPrice = hasDisplayPrice;
   readonly books = signal<BookListItem[]>([]);
   readonly loading = signal(true);
   readonly updatingBookId = signal<string | null>(null);
@@ -33,7 +36,7 @@ export class FavoritesPageComponent {
         canonicalPath: '/favorites',
         language: this.languageService.language(),
         robots: 'noindex,nofollow',
-        includeSiteSchemas: false
+        includeSiteSchemas: false,
       });
     });
 

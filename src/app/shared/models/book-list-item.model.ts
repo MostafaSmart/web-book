@@ -2,7 +2,9 @@ export interface BookListItem {
   id: string;
   coverImage: string;
   title: string;
-  author: string;
+  authorId: string;
+  authorName: string;
+  categoryId: string;
   currency: string;
   price: number;
   rating: number;

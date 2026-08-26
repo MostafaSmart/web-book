@@ -6,6 +6,7 @@ import { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
 import { distinctUntilChanged, map } from 'rxjs';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
+import { hasDisplayPrice } from '../../../../core/utils/display-price';
 import { BooksRepository } from '../../../../data-access/repositories/books.repository';
 import { CategoriesRepository } from '../../../../data-access/repositories/categories.repository';
 import { BookListItem } from '../../../../shared/models/book-list-item.model';
@@ -25,6 +26,7 @@ export class CategoryPlaceholderPageComponent {
   private readonly booksRepository = inject(BooksRepository);
   private readonly seoService = inject(SeoService);
   readonly languageService = inject(LanguageService);
+  readonly hasDisplayPrice = hasDisplayPrice;
   readonly category = signal<Category | null>(null);
   readonly books = signal<BookListItem[]>([]);
   readonly loading = signal(true);

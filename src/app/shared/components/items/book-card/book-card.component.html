@@ -1,0 +1,44 @@
+<a
+  class="book-card"
+  [routerLink]="['/books', book().id]"
+>
+  @if (showFavorite()) {
+    <button
+      type="button"
+      class="book-card__favorite"
+      [disabled]="favoriteDisabled()"
+      (click)="onFavoriteClick($event)"
+      [attr.aria-label]="'Toggle favorite'"
+    >
+      ♥
+    </button>
+  }
+
+  <img
+    [src]="book().coverImage"
+    [alt]="book().title"
+  />
+
+  <div class="book-card__body">
+    <h3>{{ book().title }}</h3>
+
+    <p>{{ book().authorName }}</p>
+
+    <div class="book-card__meta">
+
+      @if (showPrice() && hasDisplayPrice(book().price)) {
+        <strong>
+          {{ book().price }} {{ book().currency }}
+        </strong>
+      }
+
+      @if (showRating()) {
+        <span>
+          &#9733;
+          {{ book().rating }}
+        </span>
+      }
+
+    </div>
+  </div>
+</a>

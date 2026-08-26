@@ -14,10 +14,14 @@
       <div class="details-content">
         <span class="eyebrow">{{ item.categoryName }}</span>
         <h1>{{ item.title }}</h1>
-        <p class="author">{{ item.author }}</p>
+        <a class="author-link" [routerLink]="['/authors', item.authorId]">
+          {{ item.authorName }}
+        </a>
         <div class="price-row">
-          <strong>{{ item.price }} {{ item.currency }}</strong>
-          <span>&#9733; {{ item.rating }} ({{ item.ratingCount }})</span>
+          @if (hasDisplayPrice(item.price)) {
+            <strong>{{ item.price }} {{ item.currency }}</strong>
+          }
+          <span>&#9733; {{ item.rating }}</span>
         </div>
         <p>
           {{
@@ -39,7 +43,13 @@
         <div class="purchase-box">
           <label>
             {{ 'BOOKS.DETAILS.QUANTITY' | translate }}
-            <input type="number" min="1" [max]="item.quantity" [value]="quantity()" (input)="updateQuantity($event)" />
+            <input
+              type="number"
+              min="1"
+              [max]="shouldCheckQuantity() ? item.quantity : null"
+              [value]="quantity()"
+              (input)="updateQuantity($event)"
+            />
           </label>
           @if (cartMessage()) {
             <p class="purchase-box__feedback is-success feedback-pop">{{ cartMessage() }}</p>

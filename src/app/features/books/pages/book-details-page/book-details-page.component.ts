@@ -1,17 +1,19 @@
 import { SlicePipe } from '@angular/common';
 import { Component, computed, effect, inject, signal } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { hasDisplayPrice } from '../../../../core/utils/display-price';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { BooksRepository } from '../../../../data-access/repositories/books.repository';
+import { StoreSettingsRepository } from '../../../../data-access/repositories/store-settings.repository';
 import { BookDetails } from '../../../../shared/models/book-details.model';
 import { AuthFacade } from '../../../auth/auth.facade';
 import { CartFacade } from '../../cart.facade';
 
 @Component({
   selector: 'app-book-details-page',
-  imports: [TranslatePipe, SlicePipe],
+  imports: [TranslatePipe, SlicePipe, RouterLink],
   templateUrl: './book-details-page.component.html',
   styleUrl: './book-details-page.component.css'
 })
@@ -21,6 +23,7 @@ export class BookDetailsPageComponent {
   private readonly booksRepository = inject(BooksRepository);
   private readonly seoService = inject(SeoService);
   private readonly cartFacade = inject(CartFacade);
+  private readonly storeSettingsRepository = inject(StoreSettingsRepository);
   private readonly translateService = inject(TranslateService);
   readonly languageService = inject(LanguageService);
   readonly authFacade = inject(AuthFacade);
@@ -30,8 +33,10 @@ export class BookDetailsPageComponent {
   readonly cartLoading = signal(false);
   readonly showFullDescription = signal(false);
   readonly quantity = signal(1);
+  readonly shouldCheckQuantity = signal(true);
   readonly cartMessage = signal<string | null>(null);
   readonly cartError = signal<string | null>(null);
+  readonly hasDisplayPrice = hasDisplayPrice;
   readonly isFavorite = computed(() => {
     const book = this.book();
     return book ? this.authFacade.favoriteIds().includes(book.id) : false;
@@ -80,7 +85,9 @@ export class BookDetailsPageComponent {
       this.seoService.setPageSeo({
         title: isArabic ? `${book.title} | متجر نوفارا بوك` : `${book.title} | Novara Book Store`,
         description: this.seoService.truncateDescription(
-          isArabic ? `${book.description} الكاتب: ${book.author}.` : `${book.description} Author: ${book.author}.`
+          isArabic
+            ? `${book.description} الكاتب: ${book.authorName}.`
+            : `${book.description} Author: ${book.authorName}.`
         ),
         canonicalPath: `/books/${book.id}`,
         language,
@@ -91,7 +98,7 @@ export class BookDetailsPageComponent {
             id: book.id,
             title: book.title,
             description: book.description,
-            author: book.author,
+            authorName: book.authorName,
             categoryName: book.categoryName,
             coverImage: book.coverImage,
             price: book.price,
@@ -104,6 +111,7 @@ export class BookDetailsPageComponent {
     });
 
     void this.loadBook();
+    void this.loadQuantitySetting();
   }
 
   async loadBook() {
@@ -164,7 +172,7 @@ export class BookDetailsPageComponent {
       return;
     }
 
-    if (quantity <= 0 || quantity > book.quantity) {
+    if (quantity <= 0 || (this.shouldCheckQuantity() && quantity > book.quantity)) {
       this.cartError.set(this.translateService.instant('BOOKS.DETAILS.STOCK_ERROR'));
       return;
     }
@@ -179,5 +187,9 @@ export class BookDetailsPageComponent {
     } finally {
       this.cartLoading.set(false);
     }
+  }
+
+  private async loadQuantitySetting() {
+    this.shouldCheckQuantity.set(await this.storeSettingsRepository.shouldCheckQuantity());
   }
 }

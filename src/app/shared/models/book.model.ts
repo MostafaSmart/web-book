@@ -1,6 +1,7 @@
 export interface Book {
   id: string;
-  author: string;
+  authorId: string;
+  authorName: string;
   categoryId: string;
   categoryName: string;
   categorySortKey: string;

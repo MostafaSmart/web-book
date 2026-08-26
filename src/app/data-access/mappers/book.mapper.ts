@@ -3,10 +3,25 @@ import { coerceFirestoreDate } from '../../core/utils/firestore-date';
 import { BookDetails } from '../../shared/models/book-details.model';
 import { BookListItem } from '../../shared/models/book-list-item.model';
 
+function resolveReferenceId(value: unknown): string {
+  if (value && typeof value === 'object' && 'id' in value) {
+    const id = (value as { id?: unknown }).id;
+    return typeof id === 'string' ? id : '';
+  }
+
+  if (typeof value === 'string') {
+    const parts = value.split('/');
+    return parts[parts.length - 1] ?? '';
+  }
+
+  return '';
+}
+
 export function mapBookDetails(id: string, data: DocumentData): BookDetails {
   return {
     id,
-    author: String(data['author'] ?? ''),
+    authorId: resolveReferenceId(data['authorRef']),
+    authorName: '',
     categoryId: String(data['categoryId'] ?? ''),
     categoryName: String(data['categoryName'] ?? ''),
     categorySortKey: String(data['categorySortKey'] ?? ''),
@@ -35,7 +50,9 @@ export function mapBookListItem(id: string, data: DocumentData): BookListItem {
     id: book.id,
     coverImage: book.coverImage,
     title: book.title,
-    author: book.author,
+    authorId: book.authorId,
+    authorName: book.authorName,
+    categoryId: book.categoryId,
     currency: book.currency,
     price: book.price,
     rating: book.rating,

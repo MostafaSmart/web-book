@@ -5,7 +5,10 @@
 .books-grid {
   display: grid;
   gap: 1.2rem;
+
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+
+  align-items: stretch;
 }
 
 .book-card {

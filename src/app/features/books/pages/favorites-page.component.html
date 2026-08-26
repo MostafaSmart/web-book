@@ -1,48 +1,70 @@
 <section class="container favorites-page">
+
   <div class="favorites-hero section-reveal">
-    <span class="eyebrow">{{ 'FAVORITES.EYEBROW' | translate }}</span>
-    <h1>{{ 'FAVORITES.TITLE' | translate }}</h1>
-    <p>{{ 'FAVORITES.COPY' | translate }}</p>
+    <span class="eyebrow">
+      {{ 'FAVORITES.EYEBROW' | translate }}
+    </span>
+
+    <h1>
+      {{ 'FAVORITES.TITLE' | translate }}
+    </h1>
+
+    <p>
+      {{ 'FAVORITES.COPY' | translate }}
+    </p>
   </div>
 
   @if (loading()) {
+
     <div class="loading-card loading-card--centered">
       <span class="ui-spinner"></span>
-      <strong>{{ 'FAVORITES.LOADING' | translate }}</strong>
+
+      <strong>
+        {{ 'FAVORITES.LOADING' | translate }}
+      </strong>
+
       <div class="loading-card__line loading-card__line--wide"></div>
       <div class="loading-card__line loading-card__line--mid"></div>
     </div>
+
   } @else if (!books().length) {
+
     <div class="favorites-empty section-reveal">
-      <h2>{{ 'FAVORITES.EMPTY_TITLE' | translate }}</h2>
-      <p>{{ 'FAVORITES.EMPTY_COPY' | translate }}</p>
-      <a routerLink="/books/recent" class="favorites-empty__action">
+
+      <h2>
+        {{ 'FAVORITES.EMPTY_TITLE' | translate }}
+      </h2>
+
+      <p>
+        {{ 'FAVORITES.EMPTY_COPY' | translate }}
+      </p>
+
+      <a
+        routerLink="/books/recent"
+        class="favorites-empty__action"
+      >
         {{ 'FAVORITES.BROWSE' | translate }}
       </a>
+
     </div>
+
   } @else {
+
     <div class="books-grid stagger-grid">
+
       @for (book of books(); track book.id) {
-        <a class="book-card" [routerLink]="['/books', book.id]">
-          <button
-            type="button"
-            class="book-card__favorite"
-            [disabled]="updatingBookId() === book.id"
-            (click)="removeFavorite(book.id, $event)"
-          >
-            ♥
-          </button>
-          <img [src]="book.coverImage" [alt]="book.title" />
-          <div class="book-card__body">
-            <h3>{{ book.title }}</h3>
-            <p>{{ book.author }}</p>
-            <div class="book-card__meta">
-              <strong>{{ book.price }} {{ book.currency }}</strong>
-              <span>&#9733; {{ book.rating }} ({{ book.ratingCount }})</span>
-            </div>
-          </div>
-        </a>
+
+        <app-book-card
+          [book]="book"
+          [showFavorite]="true"
+          [favoriteDisabled]="updatingBookId() === book.id"
+          (favoriteClicked)="removeFavorite(book.id, $event)"
+        />
+
       }
+
     </div>
+
   }
+
 </section>

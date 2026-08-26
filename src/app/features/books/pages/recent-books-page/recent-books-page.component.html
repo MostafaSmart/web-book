@@ -10,25 +10,20 @@
     <p>{{ 'BOOKS.RECENT.EMPTY' | translate }}</p>
   } @else {
     <div class="books-grid stagger-grid">
-      @for (book of books(); track book.id) {
-        <a class="book-card" [routerLink]="['/books', book.id]">
-          <img [src]="book.coverImage" [alt]="book.title" />
-          <div class="book-card__body">
-            <h3>{{ book.title }}</h3>
-            <p>{{ book.author }}</p>
-            <div class="book-card__meta">
-              <strong>{{ book.price }} {{ book.currency }}</strong>
-              <span>&#9733; {{ book.rating }} ({{ book.ratingCount }})</span>
-            </div>
-          </div>
-        </a>
-      }
+
+        @for (book of books(); track book.id) {
+          <app-book-card
+            [book]="book"
+          />
+        }
+
     </div>
 
     @if (hasMore()) {
-      <button type="button" class="load-more" (click)="loadBooks(true)" [disabled]="loadingMore()">
-        {{ 'BOOKS.RECENT.LOAD_MORE' | translate }}
-      </button>
+      \<button type="button" class="load-more" (click)="loadBooks(true)" [disabled]="loadingMore()">
+        {{ 'BOOKS.RECENT.LOAD\_MORE' | translate }}
+        \</button>
     }
+
   }
 </section>

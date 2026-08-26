@@ -163,6 +163,7 @@
   border: 0;
   border-radius: var(--radius-md);
   background: transparent;
+  color: var(--text);
   cursor: pointer;
   text-align: start;
   transition: background 180ms ease, transform 180ms ease;
@@ -187,6 +188,7 @@
 
 .suggestion-item strong {
   line-height: 1.35;
+  color: var(--text);
 }
 
 .suggestion-item small {
@@ -208,9 +210,134 @@
   gap: 0.45rem;
 }
 
-.field label {
+.field label,
+.field__label {
   font-weight: 700;
   font-size: 0.95rem;
+}
+
+.radio-group {
+  display: flex;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.radio-pill {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  cursor: pointer;
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.radio-pill:hover {
+  transform: translateY(-1px);
+  border-color: color-mix(in srgb, var(--brand) 26%, var(--border));
+}
+
+.radio-pill input {
+  accent-color: var(--brand);
+}
+
+.field--author,
+.author-field {
+  position: relative;
+}
+
+.author-field input {
+  width: 100%;
+  min-height: 3.35rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background: var(--background);
+  color: var(--text);
+  padding: 0.95rem 1rem;
+}
+
+.author-field input:focus {
+  outline: none;
+  border-color: color-mix(in srgb, var(--brand) 55%, var(--border));
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent);
+}
+
+.author-suggestions-card {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  top: calc(100% + 0.55rem);
+  z-index: 20;
+  display: grid;
+  gap: 0.35rem;
+  max-height: min(20rem, 48vh);
+  overflow-y: auto;
+  padding: 0.55rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.author-suggestions-card--empty p {
+  margin: 0;
+  color: var(--muted);
+  padding: 0.5rem;
+}
+
+.author-suggestion-item {
+  display: grid;
+  grid-template-columns: 2.65rem 1fr;
+  gap: 0.75rem;
+  align-items: center;
+  width: 100%;
+  padding: 0.65rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+  transition: background 180ms ease, transform 180ms ease;
+}
+
+.author-suggestion-item:hover {
+  background: var(--surface-raised);
+  transform: translateY(-1px);
+}
+
+.author-suggestion-item img,
+.author-suggestion-item__placeholder {
+  width: 2.65rem;
+  height: 2.65rem;
+  border-radius: 999px;
+}
+
+.author-suggestion-item img {
+  object-fit: cover;
+}
+
+.author-suggestion-item__placeholder {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--brand) 14%, var(--surface));
+  color: var(--brand);
+  font-weight: 700;
+}
+
+.author-suggestion-item span {
+  display: grid;
+  gap: 0.15rem;
+}
+
+.author-suggestion-item small {
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .filters-card__actions {
@@ -393,5 +520,10 @@
 
   .results-chips {
     width: 100%;
+  }
+
+  .radio-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
   }
 }

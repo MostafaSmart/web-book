@@ -2,10 +2,12 @@ import { Component, computed, effect, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { hasDisplayPrice } from '../../../core/utils/display-price';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { BooksRepository } from '../../../data-access/repositories/books.repository';
 import { OrdersRepository } from '../../../data-access/repositories/orders.repository';
+import { StoreSettingsRepository } from '../../../data-access/repositories/store-settings.repository';
 import { CartItemView } from '../../../shared/models/cart-item-view.model';
 import { AuthFacade } from '../../auth/auth.facade';
 import { CartFacade } from '../cart.facade';
@@ -22,6 +24,7 @@ export class CartPageComponent {
   private readonly formBuilder = inject(FormBuilder);
   private readonly booksRepository = inject(BooksRepository);
   private readonly ordersRepository = inject(OrdersRepository);
+  private readonly storeSettingsRepository = inject(StoreSettingsRepository);
   private readonly seoService = inject(SeoService);
   private readonly router = inject(Router);
   private readonly translateService = inject(TranslateService);
@@ -35,10 +38,13 @@ export class CartPageComponent {
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
   readonly updatingBookId = signal<string | null>(null);
+  readonly shouldCheckQuantity = signal(true);
   readonly items = signal<CartItemView[]>([]);
   readonly hasItems = computed(() => this.items().length > 0);
   readonly totalAmount = computed(() => this.items().reduce((sum, item) => sum + item.lineTotal, 0));
   readonly totalBooks = computed(() => this.items().reduce((sum, item) => sum + item.requestedQuantity, 0));
+  readonly hasUnpricedItems = computed(() => this.items().some((item) => !item.hasPrice));
+  readonly totalCurrency = computed(() => this.items().find((item) => item.hasPrice)?.currency ?? 'YER');
   readonly canContinue = computed(() => this.hasItems() && !this.loading());
   readonly governorates = [
     { value: 'إب', en: 'Ibb' },
@@ -74,6 +80,7 @@ export class CartPageComponent {
     });
 
     void this.loadCartItems();
+    void this.loadQuantitySetting();
   }
 
   governorateLabel(item: { value: string; en: string }) {
@@ -110,10 +117,11 @@ export class CartPageComponent {
             return {
               id: book.id,
               title: book.title,
-              author: book.author,
+              authorName: book.authorName,
               coverImage: book.coverImage,
               currency: book.currency,
               price: book.price,
+              hasPrice: hasDisplayPrice(book.price),
               availableQuantity: book.quantity,
               requestedQuantity,
               lineTotal: book.price * requestedQuantity
@@ -140,7 +148,7 @@ export class CartPageComponent {
     this.updatingBookId.set(item.id);
 
     try {
-      if (nextQuantity > item.availableQuantity) {
+      if (this.shouldCheckQuantity() && nextQuantity > item.availableQuantity) {
         throw new Error('insufficient-stock');
       }
 
@@ -236,5 +244,9 @@ export class CartPageComponent {
     }
 
     return this.translateService.instant('CART.CHECKOUT_ERROR');
+  }
+
+  private async loadQuantitySetting() {
+    this.shouldCheckQuantity.set(await this.storeSettingsRepository.shouldCheckQuantity());
   }
 }

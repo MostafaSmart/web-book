@@ -1,10 +1,11 @@
 export interface CartItemView {
   id: string;
   title: string;
-  author: string;
+  authorName: string;
   coverImage: string;
   currency: string;
   price: number;
+  hasPrice: boolean;
   availableQuantity: number;
   requestedQuantity: number;
   lineTotal: number;

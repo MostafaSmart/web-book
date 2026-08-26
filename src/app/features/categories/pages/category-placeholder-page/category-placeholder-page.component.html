@@ -51,9 +51,11 @@
             <img [src]="book.coverImage" [alt]="book.title" />
             <div class="book-card__body">
               <h3>{{ book.title }}</h3>
-              <p>{{ book.author }}</p>
+              <p>{{ book.authorName }}</p>
               <div class="book-card__meta">
-                <strong>{{ book.price }} {{ book.currency }}</strong>
+                @if (hasDisplayPrice(book.price)) {
+                  <strong>{{ book.price }} {{ book.currency }}</strong>
+                }
                 <span>&#9733; {{ book.rating }}</span>
               </div>
             </div>

@@ -1,0 +1,242 @@
+.author-details-page {
+  padding-block: 3rem;
+}
+
+.author-hero {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 1.4rem;
+  padding: 1.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(circle at top, rgba(7, 115, 152, 0.14), transparent 48%),
+    var(--surface);
+  box-shadow: var(--shadow-soft);
+}
+
+.author-hero__media {
+  width: 7rem;
+  height: 7rem;
+  flex-shrink: 0;
+}
+
+.author-hero__media img,
+.author-hero__placeholder {
+  width: 100%;
+  height: 100%;
+  border-radius: 999px;
+}
+
+.author-hero__media img {
+  object-fit: cover;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+}
+
+.author-hero__placeholder {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(circle at top, color-mix(in srgb, var(--brand) 22%, transparent), transparent 60%),
+    color-mix(in srgb, var(--surface-raised) 84%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 24%, var(--border));
+  color: var(--brand);
+  font-size: 2rem;
+  font-weight: 700;
+}
+
+.author-hero__content {
+  max-width: 44rem;
+}
+
+.author-hero h1 {
+  margin: 0.7rem 0 0.55rem;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+}
+
+.author-hero p,
+.toolbar__copy {
+  color: var(--muted);
+}
+
+.toolbar {
+  margin-block: 1.2rem 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.sort-tabs {
+  display: flex;
+  gap: 0.55rem;
+  flex-wrap: wrap;
+}
+
+.sort-tabs__button,
+.load-more {
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sort-tabs__button {
+  padding: 0.72rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: transform 180ms ease, background 180ms ease, color 180ms ease;
+}
+
+.sort-tabs__button:hover,
+.sort-tabs__button.is-active {
+  background: var(--surface-raised);
+  color: var(--text);
+}
+
+.books-grid {
+  display: grid;
+  gap: 1.2rem;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+}
+
+.book-card {
+  color: inherit;
+  text-decoration: none;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-soft);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.book-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow);
+}
+
+.book-card img {
+  width: 100%;
+  aspect-ratio: 0.78;
+  object-fit: cover;
+}
+
+.book-card__body {
+  padding: 1rem;
+}
+
+.book-card__body h3 {
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.book-card__body p {
+  margin: 0.25rem 0 0.6rem;
+  color: var(--muted);
+}
+
+.book-card__meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  font-size: 0.88rem;
+}
+
+.load-more {
+  margin-top: 1.5rem;
+  padding: 0.9rem 1.3rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  color: white;
+}
+
+.empty-state {
+  padding-block: 3rem;
+  display: grid;
+  gap: 1rem;
+  justify-items: start;
+  padding: 1.4rem;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+@media (max-width: 640px) {
+  .author-hero {
+    grid-template-columns: 1fr;
+    justify-items: start;
+    align-items: start;
+    padding: 1.15rem;
+    gap: 1rem;
+    border-radius: var(--radius-lg);
+  }
+
+  .author-hero__media {
+    width: 5.25rem;
+    height: 5.25rem;
+  }
+
+  .author-hero h1 {
+    margin: 0.6rem 0 0.45rem;
+    font-size: clamp(1.5rem, 7vw, 2.05rem);
+    line-height: 1.15;
+  }
+
+  .author-hero p {
+    margin: 0;
+    line-height: 1.7;
+    font-size: 0.95rem;
+  }
+
+  .author-hero__back {
+    width: 100%;
+    min-height: 2.9rem;
+    padding-inline: 1rem;
+  }
+
+  .toolbar {
+    align-items: stretch;
+  }
+
+  .sort-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .sort-tabs__button {
+    width: 100%;
+  }
+
+  .books-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.45rem;
+  }
+
+  .book-card {
+    border-radius: var(--radius-md);
+  }
+
+  .book-card__body {
+    padding: 0.5rem;
+  }
+
+  .book-card__body h3 {
+    font-size: 0.72rem;
+  }
+
+  .book-card__body p,
+  .book-card__meta {
+    font-size: 0.63rem;
+  }
+
+  .book-card__meta {
+    display: grid;
+    gap: 0.12rem;
+  }
+}

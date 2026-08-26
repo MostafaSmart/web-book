@@ -28,8 +28,17 @@
   box-shadow: var(--shadow-soft);
 }
 
-.author {
+.author-link {
+  display: inline-flex;
+  align-items: center;
   color: var(--muted);
+  text-decoration: none;
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.author-link:hover {
+  color: var(--brand);
+  transform: translateY(-1px);
 }
 
 .price-row {

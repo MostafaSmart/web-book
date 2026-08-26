@@ -18,16 +18,19 @@ import { CartsRepository } from './carts.repository';
 import { CheckoutFormValue } from '../../shared/models/checkout-form-value.model';
 import { Order } from '../../shared/models/order.model';
 import { OrderStatus } from '../../shared/models/order-status.type';
+import { StoreSettingsRepository } from './store-settings.repository';
 
 @Injectable({ providedIn: 'root' })
 export class OrdersRepository {
   private readonly firestore = inject(FIREBASE_FIRESTORE);
   private readonly booksRepository = inject(BooksRepository);
   private readonly cartsRepository = inject(CartsRepository);
-  private readonly workerUrl = 'https://novarabook.clashmostafa465.workers.dev/';
+  private readonly storeSettingsRepository = inject(StoreSettingsRepository);
+  private readonly workerUrl = 'https://admin.notification.novarabook.com/';
 
   async createOrderFromCart(userUid: string, userFullName: string, checkout: CheckoutFormValue) {
     const cart = await this.cartsRepository.getCart(userUid);
+    const checkQuantity = await this.storeSettingsRepository.shouldCheckQuantity();
 
     if (!cart || !cart.bookIds.length) {
       throw new Error('cart-empty');
@@ -44,7 +47,11 @@ export class OrdersRepository {
         throw new Error('book-not-active');
       }
 
-      if (requestedQuantity <= 0 || requestedQuantity > book.quantity) {
+      if (requestedQuantity <= 0) {
+        throw new Error('insufficient-stock');
+      }
+
+      if (checkQuantity && requestedQuantity > book.quantity) {
         throw new Error('insufficient-stock');
       }
     }

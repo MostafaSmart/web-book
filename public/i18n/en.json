@@ -6,6 +6,7 @@
     "HOME": "Home",
     "NEW": "New",
     "CATEGORIES": "Categories",
+    "AUTHORS": "Authors",
     "SEARCH": "Search"
   },
   "HEADER": {
@@ -166,6 +167,8 @@
     "SUMMARY_TITLE": "Order summary",
     "BOOKS_COUNT": "Books count",
     "ESTIMATED_TOTAL": "Estimated total",
+    "TOTAL_UNAVAILABLE": "The total will appear once every book has a price.",
+    "PRICE_UNAVAILABLE": "Price unavailable",
     "CONTINUE": "Continue",
     "DELIVERY_TITLE": "Delivery details",
     "DELIVERY_COPY": "Add the basic details so the store team can review and follow up on your order.",
@@ -218,8 +221,14 @@
     "ACTION": "Search",
     "FILTERS": {
       "TOGGLE": "Filters",
+      "MODE": "Filter mode",
       "CATEGORY": "Category",
+      "CATEGORY_MODE": "Category",
+      "AUTHOR_MODE": "Author",
       "ALL_CATEGORIES": "All categories",
+      "AUTHOR": "Author",
+      "AUTHOR_PLACEHOLDER": "Start typing the author name...",
+      "AUTHOR_EMPTY": "No matching authors were found.",
       "SORT": "Sort",
       "APPLY": "Apply",
       "CLOSE": "Close"
@@ -229,6 +238,26 @@
       "FOR": "Results for",
       "IDLE": "Start typing and run a search to see matching books here.",
       "EMPTY": "No matching books were found."
+    }
+  },
+  "AUTHORS": {
+    "LIST": {
+      "EYEBROW": "Discover authors",
+      "TITLE": "Authors and writers",
+      "COPY": "Browse authors, then open each author profile and related books.",
+      "SEARCH_LABEL": "Search for an author",
+      "SEARCH_PLACEHOLDER": "Enter the author name",
+      "EMPTY_TITLE": "No matching results",
+      "EMPTY_COPY": "Try adjusting the author name or clearing the search field.",
+      "CARD_FALLBACK": "Open the author profile and discover related books."
+    },
+    "DETAIL": {
+      "EYEBROW": "Author",
+      "SORT_LABEL": "Sort books by",
+      "EMPTY": "No active books were found for this author yet.",
+      "BACK": "Back to books",
+      "NOT_FOUND": "This author could not be found.",
+      "COPY_FALLBACK": "Discover books written by this author at Novara Book Store."
     }
   },
   "ORDERS": {
@@ -278,7 +307,8 @@
       "ACCESS_ERROR": "This order is not available for this account.",
       "LOAD_ERROR": "We could not load the order details right now.",
       "UNAVAILABLE_BOOK": "Unavailable book",
-      "UNKNOWN_DETAILS": "Unknown details"
+      "UNKNOWN_DETAILS": "Unknown details",
+      "TOTAL_UNAVAILABLE": "The total is unavailable because some books are not priced yet."
     },
     "SUCCESS": {
       "EYEBROW": "Order completed",

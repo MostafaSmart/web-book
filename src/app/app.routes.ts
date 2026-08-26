@@ -50,6 +50,20 @@ export const routes: Routes = [
           )
       },
       {
+        path: 'authors',
+        loadComponent: () =>
+          import('./features/authors/pages/authors-page/authors-page.component').then(
+            (m) => m.AuthorsPageComponent
+          )
+      },
+      {
+        path: 'authors/:id',
+        loadComponent: () =>
+          import('./features/authors/pages/author-details-page/author-details-page.component').then(
+            (m) => m.AuthorDetailsPageComponent
+          )
+      },
+      {
         path: 'categories',
         loadComponent: () =>
           import('./features/categories/pages/categories-page/categories-page.component').then(

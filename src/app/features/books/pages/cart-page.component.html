@@ -63,7 +63,7 @@
               <div class="cart-item__heading">
                 <div>
                   <h2>{{ item.title }}</h2>
-                  <p>{{ item.author }}</p>
+                  <p>{{ item.authorName }}</p>
                 </div>
                 <button
                   type="button"
@@ -76,7 +76,9 @@
               </div>
 
               <div class="cart-item__meta">
-                <strong>{{ item.price }} {{ item.currency }}</strong>
+                @if (item.hasPrice) {
+                  <strong>{{ item.price }} {{ item.currency }}</strong>
+                }
                 <span>{{ 'CART.AVAILABLE' | translate }}: {{ item.availableQuantity }}</span>
               </div>
 
@@ -93,8 +95,10 @@
                 </label>
 
                 <div class="cart-item__line-total">
-                  <span>{{ 'CART.LINE_TOTAL' | translate }}</span>
-                  <strong>{{ item.lineTotal }} {{ item.currency }}</strong>
+                  @if (item.hasPrice) {
+                    <span>{{ 'CART.LINE_TOTAL' | translate }}</span>
+                    <strong>{{ item.lineTotal }} {{ item.currency }}</strong>
+                  }
                 </div>
               </div>
             </div>
@@ -108,10 +112,14 @@
           <span>{{ 'CART.BOOKS_COUNT' | translate }}</span>
           <strong>{{ totalBooks() }}</strong>
         </div>
-        <div class="cart-summary__row">
-          <span>{{ 'CART.ESTIMATED_TOTAL' | translate }}</span>
-          <strong>{{ totalAmount() }} {{ items()[0].currency }}</strong>
-        </div>
+        @if (!hasUnpricedItems()) {
+          <div class="cart-summary__row">
+            <span>{{ 'CART.ESTIMATED_TOTAL' | translate }}</span>
+            <strong>{{ totalAmount() }} {{ totalCurrency() }}</strong>
+          </div>
+        } @else {
+          <p class="cart-summary__notice">{{ 'CART.TOTAL_UNAVAILABLE' | translate }}</p>
+        }
         <button type="button" class="cart-action" (click)="goToStep(2)">
           {{ 'CART.CONTINUE' | translate }}
         </button>
@@ -176,13 +184,21 @@
         @for (item of items(); track item.id) {
           <div class="cart-summary__item">
             <span>{{ item.title }}</span>
-            <strong>{{ item.requestedQuantity }} × {{ item.price }}</strong>
+            @if (item.hasPrice) {
+              <strong>{{ item.requestedQuantity }} × {{ item.price }} {{ item.currency }}</strong>
+            } @else {
+              <strong>{{ item.requestedQuantity }} × {{ 'CART.PRICE_UNAVAILABLE' | translate }}</strong>
+            }
           </div>
         }
-        <div class="cart-summary__row is-total">
-          <span>{{ 'CART.ESTIMATED_TOTAL' | translate }}</span>
-          <strong>{{ totalAmount() }} {{ items()[0].currency }}</strong>
-        </div>
+        @if (!hasUnpricedItems()) {
+          <div class="cart-summary__row is-total">
+            <span>{{ 'CART.ESTIMATED_TOTAL' | translate }}</span>
+            <strong>{{ totalAmount() }} {{ totalCurrency() }}</strong>
+          </div>
+        } @else {
+          <p class="cart-summary__notice">{{ 'CART.TOTAL_UNAVAILABLE' | translate }}</p>
+        }
       </aside>
     </div>
   }

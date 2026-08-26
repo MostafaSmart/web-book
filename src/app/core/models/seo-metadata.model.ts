@@ -6,7 +6,7 @@ export interface SeoMetadata {
   canonicalPath: string;
   language: AppLanguage;
   robots?: string;
-  ogType?: 'website' | 'book';
+  ogType?: 'website' | 'book' | 'profile';
   image?: string;
   structuredData?: Record<string, unknown>[];
   includeSiteSchemas?: boolean;

@@ -92,7 +92,7 @@ export class SeoService {
       id: string;
       title: string;
       description: string;
-      author: string;
+      authorName: string;
       categoryName: string;
       coverImage: string;
       price: number;
@@ -112,7 +112,7 @@ export class SeoService {
       image: [book.coverImage || DEFAULT_OG_IMAGE],
       author: {
         '@type': 'Person',
-        name: book.author
+        name: book.authorName
       },
       genre: book.categoryName,
       offers: {
@@ -130,6 +130,27 @@ export class SeoService {
               reviewCount: book.ratingCount
             }
           : undefined
+    };
+  }
+
+  buildAuthorStructuredData(
+    language: AppLanguage,
+    author: {
+      id: string;
+      name: string;
+      about: string;
+      image: string;
+    }
+  ) {
+    return {
+      '@context': 'https://schema.org',
+      '@type': 'Person',
+      '@id': this.buildAbsoluteUrl(`/authors/${author.id}`),
+      url: this.buildAbsoluteUrl(`/authors/${author.id}`),
+      inLanguage: language,
+      name: author.name,
+      description: this.truncateDescription(author.about || author.name, 220),
+      image: author.image || DEFAULT_OG_IMAGE
     };
   }
 
