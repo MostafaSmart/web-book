@@ -1,35 +1,50 @@
-import { Component, computed, effect, inject, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { Component, DestroyRef, computed, effect, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
-import { normalizeSearchTerm } from '../../../../core/utils/search-term';
 import { AuthorsRepository } from '../../../../data-access/repositories/authors.repository';
 import { Author } from '../../../../shared/models/author.model';
+import { AuthorSearchSuggestion } from '../../../../shared/models/author-search-suggestion.model';
 
 @Component({
   selector: 'app-authors-page',
-  imports: [RouterLink, TranslatePipe, FormsModule],
+  imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './authors-page.component.html',
   styleUrl: './authors-page.component.css'
 })
 export class AuthorsPageComponent {
+  private readonly formBuilder = inject(FormBuilder);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
   private readonly authorsRepository = inject(AuthorsRepository);
   private readonly seoService = inject(SeoService);
   readonly languageService = inject(LanguageService);
   readonly loading = signal(true);
-  readonly query = signal('');
-  readonly authors = signal<Author[]>([]);
-  readonly filteredAuthors = computed(() => {
-    const term = normalizeSearchTerm(this.query());
-
-    if (!term) {
-      return this.authors();
-    }
-
-    return this.authors().filter((author) => normalizeSearchTerm(author.name).includes(term));
+  readonly searching = signal(false);
+  readonly suggestionsLoading = signal(false);
+  readonly searchFocused = signal(false);
+  readonly topAuthors = signal<Author[]>([]);
+  readonly searchResults = signal<Author[]>([]);
+  readonly suggestions = signal<AuthorSearchSuggestion[]>([]);
+  readonly executedTerm = signal('');
+  readonly showSuggestions = computed(
+    () => this.searchFocused() && (this.suggestionsLoading() || this.suggestions().length > 0)
+  );
+  readonly form = this.formBuilder.nonNullable.group({
+    term: ''
   });
+  readonly hasSearched = computed(() => this.executedTerm().length >= 2);
+  readonly displayedAuthors = computed(() =>
+    this.hasSearched() ? this.searchResults() : this.topAuthors()
+  );
+  readonly showEmptyState = computed(
+    () => !this.loading() && !this.searching() && !this.displayedAuthors().length
+  );
 
   constructor() {
     effect(() => {
@@ -39,31 +54,154 @@ export class AuthorsPageComponent {
       this.seoService.setPageSeo({
         title: isArabic ? 'الكتّاب | متجر نوفارا بوك' : 'Authors | Novara Book Store',
         description: isArabic
-          ? 'تصفح قائمة الكتّاب واكتشف نبذة كل كاتب والكتب المرتبطة به في متجر نوفارا بوك.'
-          : 'Browse authors and discover each author profile and related books at Novara Book Store.',
+          ? 'تصفح أكثر الكتّاب إنتاجاً وابحث عن كاتب بالاسم في متجر نوفارا بوك.'
+          : 'Browse the most productive authors and search by name at Novara Book Store.',
         canonicalPath: '/authors',
         language
       });
     });
 
-    void this.loadAuthors();
+    void this.loadTopAuthors();
+
+    const initialTerm = this.sanitizeSearchTerm(this.route.snapshot.queryParamMap.get('q') ?? '');
+
+    if (initialTerm.length >= 2) {
+      this.form.controls.term.setValue(initialTerm, { emitEvent: false });
+      void this.submitSearch(initialTerm);
+    }
+
+    this.form.controls.term.valueChanges
+      .pipe(
+        map((value) => this.sanitizeSearchTerm(value ?? '')),
+        debounceTime(400),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe((term) => {
+        void this.loadSuggestions(term);
+
+        if (term.length < 2 && this.hasSearched()) {
+          void this.clearSearch();
+        }
+      });
   }
 
-  authorInitial(author: Author) {
-    return author.name.trim().charAt(0) || 'A';
+  async submitSearch(forcedTerm?: string) {
+    const term = this.sanitizeSearchTerm(forcedTerm ?? this.form.controls.term.getRawValue());
+
+    if (term.length < 2) {
+      await this.clearSearch();
+      return;
+    }
+
+    this.searching.set(true);
+    this.hideSuggestions();
+
+    try {
+      await this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { q: term },
+        queryParamsHandling: 'merge',
+        replaceUrl: true
+      });
+      this.searchResults.set(await this.authorsRepository.searchAuthors(term));
+      this.executedTerm.set(term);
+    } finally {
+      this.searching.set(false);
+    }
+  }
+
+  async chooseSuggestion(suggestion: AuthorSearchSuggestion) {
+    this.form.controls.term.setValue(suggestion.name);
+    this.hideSuggestions();
+    this.searchFocused.set(false);
+    await this.submitSearch(suggestion.name);
+  }
+
+  onSearchFocus() {
+    this.searchFocused.set(true);
+    const term = this.sanitizeSearchTerm(this.form.controls.term.getRawValue());
+
+    if (term.length >= 2 && !this.suggestions().length) {
+      void this.loadSuggestions(term);
+    }
+  }
+
+  onSearchBlur() {
+    window.setTimeout(() => {
+      this.searchFocused.set(false);
+      this.hideSuggestions();
+    }, 150);
+  }
+
+  authorInitial(name: string) {
+    return name.trim().charAt(0) || 'A';
   }
 
   trackAuthor(_: number, author: Author) {
     return author.id;
   }
 
-  private async loadAuthors() {
+  trackSuggestion(_: number, suggestion: AuthorSearchSuggestion) {
+    return suggestion.id;
+  }
+
+  private hideSuggestions() {
+    this.suggestions.set([]);
+    this.suggestionsLoading.set(false);
+  }
+
+  private async clearSearch() {
+    this.executedTerm.set('');
+    this.searchResults.set([]);
+    this.hideSuggestions();
+
+    await this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { q: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  private async loadTopAuthors() {
     this.loading.set(true);
 
     try {
-      this.authors.set(await this.authorsRepository.getAuthors());
+      this.topAuthors.set(await this.authorsRepository.getTopAuthorsByBookCount());
     } finally {
       this.loading.set(false);
     }
+  }
+
+  private async loadSuggestions(term: string) {
+    const query = this.sanitizeSearchTerm(term);
+
+    if (query.length < 2) {
+      this.suggestions.set([]);
+      return;
+    }
+
+    if (!this.searchFocused()) {
+      return;
+    }
+
+    this.suggestionsLoading.set(true);
+
+    try {
+      const suggestions = await this.authorsRepository.searchAuthorSuggestions(query);
+
+      if (this.searchFocused()) {
+        this.suggestions.set(suggestions);
+      }
+    } finally {
+      if (this.searchFocused()) {
+        this.suggestionsLoading.set(false);
+      }
+    }
+  }
+
+  private sanitizeSearchTerm(term: string) {
+    return term.trim().replace(/\s+/g, ' ');
   }
 }

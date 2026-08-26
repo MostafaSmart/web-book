@@ -5,40 +5,77 @@
     <p>{{ 'AUTHORS.LIST.COPY' | translate }}</p>
   </div>
 
-  <div class="authors-toolbar section-reveal">
+  <form class="authors-toolbar section-reveal" (ngSubmit)="submitSearch()" [formGroup]="form">
     <label class="authors-search">
       <span>{{ 'AUTHORS.LIST.SEARCH_LABEL' | translate }}</span>
-      <input
-        type="search"
-        [ngModel]="query()"
-        (ngModelChange)="query.set($event)"
-        [placeholder]="'AUTHORS.LIST.SEARCH_PLACEHOLDER' | translate"
-      />
-    </label>
-  </div>
 
-  @if (loading()) {
+      <div class="authors-search__row">
+        <div class="authors-search__field">
+          <input
+            type="search"
+            formControlName="term"
+            [placeholder]="'AUTHORS.LIST.SEARCH_PLACEHOLDER' | translate"
+            (focus)="onSearchFocus()"
+            (blur)="onSearchBlur()"
+          />
+
+          @if (showSuggestions()) {
+            <div class="authors-suggestions-card">
+              @if (suggestionsLoading()) {
+                <p>{{ 'COMMON.LOADING' | translate }}</p>
+              } @else {
+                @for (suggestion of suggestions(); track trackSuggestion($index, suggestion)) {
+                  <button
+                    type="button"
+                    class="authors-suggestion-item"
+                    (mousedown)="$event.preventDefault()"
+                    (click)="chooseSuggestion(suggestion)"
+                  >
+                    @if (suggestion.image) {
+                      <img [src]="suggestion.image" [alt]="suggestion.name" />
+                    } @else {
+                      <span class="authors-suggestion-item__placeholder">
+                        {{ authorInitial(suggestion.name) }}
+                      </span>
+                    }
+
+                    <strong>{{ suggestion.name }}</strong>
+                  </button>
+                }
+              }
+            </div>
+          }
+        </div>
+
+        <button type="submit" class="btn btn--primary authors-search__submit" [disabled]="searching()">
+          {{ 'AUTHORS.LIST.SEARCH_ACTION' | translate }}
+        </button>
+      </div>
+    </label>
+  </form>
+
+  @if (loading() || searching()) {
     <div class="loading-card loading-card--centered">
       <span class="ui-spinner"></span>
       <strong>{{ 'COMMON.LOADING' | translate }}</strong>
       <div class="loading-card__line loading-card__line--wide"></div>
       <div class="loading-card__line loading-card__line--mid"></div>
     </div>
-  } @else if (!filteredAuthors().length) {
+  } @else if (showEmptyState()) {
     <div class="empty-state section-reveal">
       <h2>{{ 'AUTHORS.LIST.EMPTY_TITLE' | translate }}</h2>
       <p>{{ 'AUTHORS.LIST.EMPTY_COPY' | translate }}</p>
     </div>
   } @else {
     <div class="authors-grid stagger-grid">
-      @for (author of filteredAuthors(); track trackAuthor($index, author)) {
+      @for (author of displayedAuthors(); track trackAuthor($index, author)) {
         <a class="author-card" [routerLink]="['/authors', author.id]">
           <div class="author-card__media">
             @if (author.image) {
               <img [src]="author.image" [alt]="author.name" />
             } @else {
               <div class="author-card__placeholder">
-                <span>{{ authorInitial(author) }}</span>
+                <span>{{ authorInitial(author.name) }}</span>
               </div>
             }
           </div>

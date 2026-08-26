@@ -63,8 +63,8 @@ export class AuthorDetailsPageComponent {
         this.seoService.setPageSeo({
           title: isArabic ? 'تفاصيل الكاتب | متجر نوفارا بوك' : 'Author Details | Novara Book Store',
           description: isArabic
-            ? 'تصفح نبذة الكاتب والكتب المرتبطة به في متجر نوفارا بوك.'
-            : 'Browse the author biography and related books at Novara Book Store.',
+            ? ''
+            : '',
           canonicalPath: authorId ? `/authors/${authorId}` : '/books/recent',
           language
         });

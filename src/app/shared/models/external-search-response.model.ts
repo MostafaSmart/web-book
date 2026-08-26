@@ -7,3 +7,13 @@ export interface ExternalSearchResponse {
   success: boolean;
   results: ExternalSearchResult[];
 }
+
+export interface ExternalAuthorSearchResult {
+  authorUid: string;
+  name: string;
+}
+
+export interface ExternalAuthorSearchResponse {
+  success: boolean;
+  results: ExternalAuthorSearchResult[];
+}

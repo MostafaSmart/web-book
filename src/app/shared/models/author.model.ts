@@ -3,4 +3,5 @@ export interface Author {
   name: string;
   about: string;
   image: string;
+  bookCount: number;
 }

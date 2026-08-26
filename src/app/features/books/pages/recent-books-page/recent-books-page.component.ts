@@ -11,7 +11,7 @@ import { BookCardComponent } from '../../../../shared/components/items/book-card
 
 @Component({
   selector: 'app-recent-books-page',
-  imports: [TranslatePipe, BookCardComponent, RouterLink],
+  imports: [TranslatePipe, BookCardComponent],
   templateUrl: './recent-books-page.component.html',
   styleUrl: './recent-books-page.component.css',
 })

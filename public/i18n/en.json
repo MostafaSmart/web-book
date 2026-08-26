@@ -242,11 +242,12 @@
   },
   "AUTHORS": {
     "LIST": {
-      "EYEBROW": "Discover authors",
-      "TITLE": "Authors and writers",
-      "COPY": "Browse authors, then open each author profile and related books.",
+      "EYEBROW": "Most productive",
+      "TITLE": "Top authors and writers",
+      "COPY": "Discover the most productive authors, or search by name to open a profile and related books.",
       "SEARCH_LABEL": "Search for an author",
       "SEARCH_PLACEHOLDER": "Enter the author name",
+      "SEARCH_ACTION": "Search",
       "EMPTY_TITLE": "No matching results",
       "EMPTY_COPY": "Try adjusting the author name or clearing the search field.",
       "CARD_FALLBACK": "Open the author profile and discover related books."
