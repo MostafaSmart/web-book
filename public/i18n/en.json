@@ -36,7 +36,9 @@
     "DARK": "Dark"
   },
   "FOOTER": {
-    "COPY": "An elegant place to explore and order printed books with ease."
+    "COPY": "An elegant place to explore and order printed books with ease.",
+    "TEMP": "Novara Book"
+
   },
   "AUTH": {
     "LOGIN": "Sign in",
