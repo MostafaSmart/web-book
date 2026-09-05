@@ -29,12 +29,15 @@ export class SiteHeaderComponent {
     this.themeService.resolvedTheme() === 'dark' ? '/brand/logo_dark.png' : '/brand/logo_lite.png'
   );
   readonly userInitial = computed(
-    () => this.authFacade.appUser()?.fullName?.charAt(0) || this.authFacade.firebaseUser()?.displayName?.charAt(0) || 'N'
+    () =>
+      this.authFacade.appUser()?.fullName?.charAt(0) ||
+      this.authFacade.appUser()?.displayName?.charAt(0) ||
+      'N'
   );
   readonly drawerDisplayName = computed(
-    () => this.authFacade.appUser()?.fullName || this.authFacade.firebaseUser()?.displayName || ''
+    () => this.authFacade.appUser()?.fullName || this.authFacade.appUser()?.displayName || ''
   );
-  readonly drawerSubline = computed(() => this.authFacade.firebaseUser()?.email || '');
+  readonly drawerSubline = computed(() => this.authFacade.appUser()?.email || '');
   readonly navigationItems = [
     { key: 'NAV.HOME', link: '/', fragment: undefined },
     { key: 'NAV.NEW', link: '/books/recent', fragment: undefined },

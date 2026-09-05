@@ -1,4 +1,5 @@
 export interface ContactInfo {
+  storeName: string;
   about: {
     ar: string;
     en: string;

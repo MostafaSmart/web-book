@@ -21,7 +21,7 @@
             @if (isBannerLoaded(index)) {
               <img
                 [src]="banner.image"
-                [alt]="languageService.language() === 'ar' ? banner.textAr : banner.textEn"
+                [alt]="banner.text"
                 class="hero__image"
                 [attr.loading]="index === 0 ? 'eager' : 'lazy'"
                 [attr.decoding]="'async'"

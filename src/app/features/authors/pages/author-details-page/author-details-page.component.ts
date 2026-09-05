@@ -2,7 +2,6 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
 import { distinctUntilChanged, map } from 'rxjs';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
@@ -33,7 +32,7 @@ export class AuthorDetailsPageComponent {
   readonly loadingMore = signal(false);
   readonly authorMissing = signal(false);
   readonly hasMore = signal(false);
-  readonly nextCursor = signal<QueryDocumentSnapshot<DocumentData> | null>(null);
+  readonly page = signal(1);
   readonly selectedSort = signal<BookSortOption>('newest');
   readonly availableSorts: BookSortOption[] = ['newest', 'topRated', 'priceLow', 'priceHigh'];
   readonly authorInitial = computed(() => this.author()?.name.trim().charAt(0) || 'A');
@@ -62,34 +61,34 @@ export class AuthorDetailsPageComponent {
       if (!author) {
         this.seoService.setPageSeo({
           title: isArabic ? 'تفاصيل الكاتب | متجر نوفارا بوك' : 'Author Details | Novara Book Store',
-          description: isArabic
-            ? ''
-            : '',
+          description: '',
           canonicalPath: authorId ? `/authors/${authorId}` : '/books/recent',
           language
         });
         return;
       }
 
-      const description = author.about
-        ? this.seoService.truncateDescription(author.about)
+      const description = author.bio
+        ? this.seoService.truncateDescription(author.bio)
         : isArabic
           ? `اكتشف كتب الكاتب ${author.name} في متجر نوفارا بوك.`
           : `Discover books by ${author.name} at Novara Book Store.`;
 
       this.seoService.setPageSeo({
-        title: isArabic ? `${author.name} | الكاتب | متجر نوفارا بوك` : `${author.name} | Author | Novara Book Store`,
+        title: isArabic
+          ? `${author.name} | الكاتب | متجر نوفارا بوك`
+          : `${author.name} | Author | Novara Book Store`,
         description,
         canonicalPath: `/authors/${author.id}`,
         language,
         ogType: 'profile',
-        image: author.image || this.seoService.defaultOgImage,
+        image: author.photoUrl || this.seoService.defaultOgImage,
         structuredData: [
           this.seoService.buildAuthorStructuredData(language, {
             id: author.id,
             name: author.name,
-            about: author.about,
-            image: author.image
+            bio: author.bio,
+            photoUrl: author.photoUrl
           })
         ]
       });
@@ -120,7 +119,9 @@ export class AuthorDetailsPageComponent {
   }
 
   private async loadAuthorState(authorId: string) {
-    if (!authorId) {
+    const numericId = Number(authorId);
+
+    if (!Number.isFinite(numericId)) {
       this.author.set(null);
       this.authorMissing.set(true);
       this.loading.set(false);
@@ -129,12 +130,12 @@ export class AuthorDetailsPageComponent {
 
     this.loading.set(true);
     this.books.set([]);
-    this.nextCursor.set(null);
+    this.page.set(1);
     this.hasMore.set(false);
     this.authorMissing.set(false);
 
     try {
-      const author = await this.authorsRepository.getAuthorById(authorId);
+      const author = await this.authorsRepository.getAuthorById(numericId);
       this.author.set(author);
       this.authorMissing.set(!author);
 
@@ -158,19 +159,21 @@ export class AuthorDetailsPageComponent {
     } else {
       this.loading.set(true);
       this.books.set([]);
-      this.nextCursor.set(null);
+      this.page.set(1);
       this.hasMore.set(false);
     }
 
     try {
-      const page = await this.booksRepository.getBooksByAuthor(
+      const nextPage = loadMore ? this.page() + 1 : 1;
+      const result = await this.booksRepository.getBooksByAuthor(
         authorId,
-        this.selectedSort(),
-        loadMore ? this.nextCursor() : null
+        nextPage,
+        20,
+        this.selectedSort()
       );
-      this.books.set(loadMore ? [...this.books(), ...page.items] : page.items);
-      this.nextCursor.set(page.nextCursor);
-      this.hasMore.set(page.hasMore);
+      this.books.set(loadMore ? [...this.books(), ...result.items] : result.items);
+      this.page.set(result.page);
+      this.hasMore.set(result.hasMore);
     } finally {
       this.loading.set(false);
       this.loadingMore.set(false);

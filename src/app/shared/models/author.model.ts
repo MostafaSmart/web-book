@@ -1,7 +1,6 @@
 export interface Author {
-  id: string;
+  id: number;
   name: string;
-  about: string;
-  image: string;
-  bookCount: number;
+  bio: string;
+  photoUrl: string;
 }

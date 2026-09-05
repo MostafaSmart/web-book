@@ -4,7 +4,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { OrdersRepository } from '../../../data-access/repositories/orders.repository';
-import { Order } from '../../../shared/models/order.model';
+import { Order, OrderStatus } from '../../../shared/models/order.model';
 import { AuthFacade } from '../auth.facade';
 
 @Component({
@@ -40,43 +40,51 @@ export class OrdersPageComponent {
     void this.loadOrders();
   }
 
-  shortCode(orderId: string) {
-    return `#${orderId.slice(-8)}`;
+  shortCode(order: Order) {
+    return order.orderNumber || `#${order.id}`;
   }
 
-  formatDate(value: Date | null) {
+  formatDate(value: string | null) {
     if (!value) {
+      return this.translateService.instant('ORDERS.SOON');
+    }
+
+    const date = new Date(value);
+
+    if (!Number.isFinite(date.getTime())) {
       return this.translateService.instant('ORDERS.SOON');
     }
 
     return new Intl.DateTimeFormat(this.languageService.language() === 'ar' ? 'ar-YE' : 'en-US', {
       dateStyle: 'medium',
       timeStyle: 'short'
-    }).format(value);
+    }).format(date);
   }
 
   itemCount(order: Order) {
-    return Object.values(order.amount).reduce((sum, quantity) => sum + quantity, 0);
+    return order.items.reduce((sum, item) => sum + item.quantity, 0);
   }
 
-  statusLabel(status: number) {
-    switch (status) {
-      case 0:
+  statusLabel(status: OrderStatus) {
+    switch (String(status).toLowerCase()) {
+      case 'cancelled':
+      case '0':
         return this.translateService.instant('ORDERS.STATUS.CANCELLED');
-      case 2:
+      case 'processing':
+      case '2':
         return this.translateService.instant('ORDERS.STATUS.PROCESSING');
-      case 3:
+      case 'delivered':
+      case '3':
         return this.translateService.instant('ORDERS.STATUS.DELIVERED');
-      case 1:
+      case 'new':
+      case '1':
       default:
         return this.translateService.instant('ORDERS.STATUS.NEW');
     }
   }
 
   private async loadOrders() {
-    const userUid = this.authFacade.firebaseUser()?.uid;
-
-    if (!userUid) {
+    if (!this.authFacade.isLoggedIn()) {
       this.loading.set(false);
       this.orders.set([]);
       return;
@@ -86,7 +94,8 @@ export class OrdersPageComponent {
     this.errorMessage.set(null);
 
     try {
-      this.orders.set(await this.ordersRepository.getOrdersByUser(userUid));
+      const result = await this.ordersRepository.getOrders();
+      this.orders.set(result.items);
     } catch {
       this.errorMessage.set(this.translateService.instant('ORDERS.LOAD_ERROR'));
     } finally {

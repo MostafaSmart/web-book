@@ -32,14 +32,7 @@ export class HomePageComponent {
     const banners = this.content()?.banners ?? [];
     return banners[this.activeBannerIndex()] ?? null;
   });
-  readonly activeBannerText = computed(() => {
-    const banner = this.activeBanner();
-    if (!banner) {
-      return '';
-    }
-
-    return this.languageService.language() === 'ar' ? banner.textAr : banner.textEn;
-  });
+  readonly activeBannerText = computed(() => this.activeBanner()?.text ?? '');
   readonly localizedFeatures = computed(() => {
     const features = this.content()?.features;
 

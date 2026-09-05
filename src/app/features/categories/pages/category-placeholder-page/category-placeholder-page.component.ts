@@ -2,7 +2,6 @@ import { Component, DestroyRef, computed, effect, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { DocumentData, QueryDocumentSnapshot } from 'firebase/firestore';
 import { distinctUntilChanged, map } from 'rxjs';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
@@ -33,7 +32,7 @@ export class CategoryPlaceholderPageComponent {
   readonly loadingMore = signal(false);
   readonly categoryMissing = signal(false);
   readonly hasMore = signal(false);
-  readonly nextCursor = signal<QueryDocumentSnapshot<DocumentData> | null>(null);
+  readonly page = signal(1);
   readonly selectedSort = signal<BookSortOption>('newest');
   readonly availableSorts: BookSortOption[] = ['newest', 'topRated', 'priceLow', 'priceHigh'];
   readonly headingCopy = computed(() => this.category()?.description ?? '');
@@ -72,7 +71,9 @@ export class CategoryPlaceholderPageComponent {
       }
 
       this.seoService.setPageSeo({
-        title: isArabic ? `${category.name} | أقسام الكتب | متجر نوفارا بوك` : `${category.name} | Book Category | Novara Book Store`,
+        title: isArabic
+          ? `${category.name} | أقسام الكتب | متجر نوفارا بوك`
+          : `${category.name} | Book Category | Novara Book Store`,
         description: this.seoService.truncateDescription(
           isArabic
             ? `${category.description}. تصفح الكتب التابعة لهذا القسم في متجر نوفارا بوك.`
@@ -108,7 +109,9 @@ export class CategoryPlaceholderPageComponent {
   }
 
   private async loadCategoryState(categoryId: string) {
-    if (!categoryId) {
+    const numericId = Number(categoryId);
+
+    if (!Number.isFinite(numericId)) {
       this.category.set(null);
       this.categoryMissing.set(true);
       this.loading.set(false);
@@ -117,12 +120,12 @@ export class CategoryPlaceholderPageComponent {
 
     this.loading.set(true);
     this.books.set([]);
-    this.nextCursor.set(null);
+    this.page.set(1);
     this.hasMore.set(false);
     this.categoryMissing.set(false);
 
     try {
-      const category = await this.categoriesRepository.getCategoryById(categoryId);
+      const category = await this.categoriesRepository.getCategoryById(numericId);
       this.category.set(category);
       this.categoryMissing.set(!category);
 
@@ -146,19 +149,21 @@ export class CategoryPlaceholderPageComponent {
     } else {
       this.loading.set(true);
       this.books.set([]);
-      this.nextCursor.set(null);
+      this.page.set(1);
       this.hasMore.set(false);
     }
 
     try {
-      const page = await this.booksRepository.getBooksByCategory(
+      const nextPage = loadMore ? this.page() + 1 : 1;
+      const result = await this.booksRepository.getBooksByCategory(
         categoryId,
-        this.selectedSort(),
-        loadMore ? this.nextCursor() : null
+        nextPage,
+        20,
+        this.selectedSort()
       );
-      this.books.set(loadMore ? [...this.books(), ...page.items] : page.items);
-      this.nextCursor.set(page.nextCursor);
-      this.hasMore.set(page.hasMore);
+      this.books.set(loadMore ? [...this.books(), ...result.items] : result.items);
+      this.page.set(result.page);
+      this.hasMore.set(result.hasMore);
     } finally {
       this.loading.set(false);
       this.loadingMore.set(false);

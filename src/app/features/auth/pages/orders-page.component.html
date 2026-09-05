@@ -30,7 +30,7 @@
       @for (order of orders(); track order.id) {
         <a class="order-card" [routerLink]="['/orders', order.id]">
           <div class="order-card__top">
-            <strong>{{ shortCode(order.id) }}</strong>
+            <strong>{{ shortCode(order) }}</strong>
             <span class="order-card__status">{{ statusLabel(order.status) }}</span>
           </div>
           <p>{{ formatDate(order.createdAt) }}</p>

@@ -1,14 +1,21 @@
-import { DocumentData } from 'firebase/firestore';
 import { Author } from '../../shared/models/author.model';
 
-export function mapAuthor(id: string, data: DocumentData): Author {
-  const rawBookCount = Number(data['bookCount']);
+export function mapAuthor(value: unknown): Author | null {
+  if (!value || typeof value !== 'object') {
+    return null;
+  }
+
+  const raw = value as Record<string, unknown>;
+  const id = Number(raw['id']);
+
+  if (!Number.isFinite(id)) {
+    return null;
+  }
 
   return {
     id,
-    name: String(data['name'] ?? ''),
-    about: String(data['about'] ?? ''),
-    image: String(data['image'] ?? ''),
-    bookCount: Number.isFinite(rawBookCount) ? rawBookCount : 0
+    name: String(raw['name'] ?? ''),
+    bio: String(raw['bio'] ?? ''),
+    photoUrl: String(raw['photoUrl'] ?? '')
   };
 }

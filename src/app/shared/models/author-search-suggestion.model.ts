@@ -1,5 +1,5 @@
 export interface AuthorSearchSuggestion {
-  id: string;
+  id: number;
   name: string;
-  image: string;
+  photoUrl: string;
 }

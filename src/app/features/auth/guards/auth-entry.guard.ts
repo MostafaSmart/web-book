@@ -8,9 +8,13 @@ export const authEntryGuard: CanActivateFn = async () => {
 
   await authFacade.waitUntilInitialized();
 
-  if (!authFacade.firebaseUser()) {
-    return true;
+  if (authFacade.isLoggedIn()) {
+    return router.createUrlTree(['/']);
   }
 
-  return router.createUrlTree([authFacade.isProfileComplete() ? '/' : '/auth/complete-profile']);
+  if (authFacade.hasRegistrationToken()) {
+    return router.createUrlTree(['/auth/complete-profile']);
+  }
+
+  return true;
 };

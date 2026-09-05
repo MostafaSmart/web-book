@@ -11,29 +11,36 @@ export class CartFacade {
   readonly cart = signal<Cart | null>(null);
   readonly loading = signal(false);
   readonly initialized = signal(false);
-  readonly itemCount = computed(() =>
-    Object.values(this.cart()?.amount ?? {}).reduce((total, quantity) => total + quantity, 0)
-  );
+  readonly itemCount = computed(() => this.cart()?.totalQuantity ?? 0);
 
   constructor() {
     effect(() => {
-      const userUid = this.authFacade.firebaseUser()?.uid;
+      const loggedIn = this.authFacade.isLoggedIn();
 
-      if (!userUid) {
+      if (!loggedIn) {
         this.cart.set(null);
         this.initialized.set(true);
         return;
       }
 
-      void this.loadCart(userUid);
+      void this.loadCart();
     });
   }
 
-  async loadCart(userUid: string) {
+  async loadCart() {
+    if (!this.authFacade.isLoggedIn()) {
+      this.cart.set(null);
+      this.initialized.set(true);
+      return;
+    }
+
     this.loading.set(true);
 
     try {
-      this.cart.set(await this.cartsRepository.getCart(userUid));
+      this.cart.set(await this.cartsRepository.getCart());
+      this.initialized.set(true);
+    } catch {
+      this.cart.set(null);
       this.initialized.set(true);
     } finally {
       this.loading.set(false);
@@ -41,57 +48,55 @@ export class CartFacade {
   }
 
   async refresh() {
-    const userUid = this.authFacade.firebaseUser()?.uid;
-
-    if (!userUid) {
+    if (!this.authFacade.isLoggedIn()) {
       this.cart.set(null);
       return;
     }
 
-    await this.loadCart(userUid);
+    await this.loadCart();
   }
 
-  async addToCart(bookId: string, quantity: number) {
-    const userUid = this.authFacade.firebaseUser()?.uid;
-
-    if (!userUid) {
+  async addToCart(bookId: number, quantity: number) {
+    if (!this.authFacade.isLoggedIn()) {
       throw new Error('user-not-logged-in');
     }
 
-    await this.cartsRepository.addToCart(userUid, bookId, quantity);
-    await this.refresh();
+    this.cart.set(await this.cartsRepository.addToCart(bookId, quantity));
   }
 
-  async updateQuantity(bookId: string, quantity: number) {
-    const userUid = this.authFacade.firebaseUser()?.uid;
-
-    if (!userUid) {
+  async increaseItem(bookId: number) {
+    if (!this.authFacade.isLoggedIn()) {
       throw new Error('user-not-logged-in');
     }
 
-    await this.cartsRepository.updateCartItemQuantity(userUid, bookId, quantity);
-    await this.refresh();
+    this.cart.set(await this.cartsRepository.addToCart(bookId));
   }
 
-  async removeItem(bookId: string) {
-    const userUid = this.authFacade.firebaseUser()?.uid;
-
-    if (!userUid) {
+  async decreaseItem(bookId: number) {
+    if (!this.authFacade.isLoggedIn()) {
       throw new Error('user-not-logged-in');
     }
 
-    await this.cartsRepository.removeCartItem(userUid, bookId);
-    await this.refresh();
+    this.cart.set(await this.cartsRepository.decreaseItem(bookId));
   }
 
-  async clear() {
-    const userUid = this.authFacade.firebaseUser()?.uid;
-
-    if (!userUid) {
-      return;
+  async setQuantity(bookId: number, quantity: number) {
+    if (!this.authFacade.isLoggedIn()) {
+      throw new Error('user-not-logged-in');
     }
 
-    await this.cartsRepository.deleteCart(userUid);
+    this.cart.set(await this.cartsRepository.setItemQuantity(bookId, quantity));
+  }
+
+  async removeItem(bookId: number) {
+    if (!this.authFacade.isLoggedIn()) {
+      throw new Error('user-not-logged-in');
+    }
+
+    this.cart.set(await this.cartsRepository.removeItem(bookId));
+  }
+
+  async clearLocal() {
     this.cart.set(null);
   }
 }

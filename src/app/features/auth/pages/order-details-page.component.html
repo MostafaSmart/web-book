@@ -22,11 +22,11 @@
       </div>
       <div class="order-hero__meta">
         <span>{{ statusLabel(currentOrder.status) }}</span>
-        <strong>#{{ currentOrder.id.slice(-8) }}</strong>
+        <strong>{{ currentOrder.orderNumber || ('#' + currentOrder.id) }}</strong>
       </div>
     </div>
 
-    @if (currentOrder.status === 0) {
+    @if (progressStep() === 0) {
       <div class="order-card order-cancelled feedback-pop">
         <strong>{{ 'ORDERS.DETAILS.CANCELLED' | translate }}</strong>
       </div>
@@ -71,19 +71,19 @@
           <div class="order-address__grid">
             <div>
               <span>{{ 'ORDERS.DETAILS.GOVERNORATE' | translate }}</span>
-              <strong>{{ currentOrder.address.governorate }}</strong>
+              <strong>{{ currentOrder.governorate }}</strong>
             </div>
             <div>
               <span>{{ 'ORDERS.DETAILS.CONTACT_PHONE' | translate }}</span>
-              <strong>{{ currentOrder.address.contactPhone || ('ORDERS.DETAILS.NOT_PROVIDED' | translate) }}</strong>
+              <strong>{{ currentOrder.contactPhone || ('ORDERS.DETAILS.NOT_PROVIDED' | translate) }}</strong>
             </div>
             <div>
               <span>{{ 'ORDERS.DETAILS.ADDRESS_LINE' | translate }}</span>
-              <strong>{{ currentOrder.address.addressLine || ('ORDERS.DETAILS.NOT_PROVIDED' | translate) }}</strong>
+              <strong>{{ currentOrder.address || ('ORDERS.DETAILS.NOT_PROVIDED' | translate) }}</strong>
             </div>
             <div>
               <span>{{ 'ORDERS.DETAILS.NOTES' | translate }}</span>
-              <strong>{{ currentOrder.address.notes || ('ORDERS.DETAILS.NO_NOTES' | translate) }}</strong>
+              <strong>{{ currentOrder.notes || ('ORDERS.DETAILS.NO_NOTES' | translate) }}</strong>
             </div>
           </div>
         </div>

@@ -5,9 +5,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { hasDisplayPrice } from '../../../core/utils/display-price';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
-import { BooksRepository } from '../../../data-access/repositories/books.repository';
 import { OrdersRepository } from '../../../data-access/repositories/orders.repository';
-import { StoreSettingsRepository } from '../../../data-access/repositories/store-settings.repository';
 import { CartItemView } from '../../../shared/models/cart-item-view.model';
 import { AuthFacade } from '../../auth/auth.facade';
 import { CartFacade } from '../cart.facade';
@@ -22,9 +20,7 @@ type CartStep = 1 | 2;
 })
 export class CartPageComponent {
   private readonly formBuilder = inject(FormBuilder);
-  private readonly booksRepository = inject(BooksRepository);
   private readonly ordersRepository = inject(OrdersRepository);
-  private readonly storeSettingsRepository = inject(StoreSettingsRepository);
   private readonly seoService = inject(SeoService);
   private readonly router = inject(Router);
   private readonly translateService = inject(TranslateService);
@@ -37,14 +33,17 @@ export class CartPageComponent {
   readonly saving = signal(false);
   readonly errorMessage = signal<string | null>(null);
   readonly successMessage = signal<string | null>(null);
-  readonly updatingBookId = signal<string | null>(null);
-  readonly shouldCheckQuantity = signal(true);
+  readonly updatingBookId = signal<number | null>(null);
   readonly items = signal<CartItemView[]>([]);
   readonly hasItems = computed(() => this.items().length > 0);
   readonly totalAmount = computed(() => this.items().reduce((sum, item) => sum + item.lineTotal, 0));
-  readonly totalBooks = computed(() => this.items().reduce((sum, item) => sum + item.requestedQuantity, 0));
+  readonly totalBooks = computed(() =>
+    this.items().reduce((sum, item) => sum + item.requestedQuantity, 0)
+  );
   readonly hasUnpricedItems = computed(() => this.items().some((item) => !item.hasPrice));
-  readonly totalCurrency = computed(() => this.items().find((item) => item.hasPrice)?.currency ?? 'YER');
+  readonly totalCurrency = computed(
+    () => this.items().find((item) => item.hasPrice)?.currency ?? 'YER'
+  );
   readonly canContinue = computed(() => this.hasItems() && !this.loading());
   readonly governorates = [
     { value: 'إب', en: 'Ibb' },
@@ -80,7 +79,6 @@ export class CartPageComponent {
     });
 
     void this.loadCartItems();
-    void this.loadQuantitySetting();
   }
 
   governorateLabel(item: { value: string; en: string }) {
@@ -95,39 +93,25 @@ export class CartPageComponent {
       await this.cartFacade.refresh();
       const cart = this.cartFacade.cart();
 
-      if (!cart?.bookIds.length) {
+      if (!cart?.items.length) {
         this.items.set([]);
         this.step.set(1);
         return;
       }
 
-      const books = await this.booksRepository.getBookDetailsByIds(cart.bookIds);
-      const byId = new Map(books.map((book) => [book.id, book]));
-
       this.items.set(
-        cart.bookIds
-          .map((bookId) => {
-            const book = byId.get(bookId);
-
-            if (!book) {
-              return null;
-            }
-
-            const requestedQuantity = cart.amount[bookId] ?? 0;
-            return {
-              id: book.id,
-              title: book.title,
-              authorName: book.authorName,
-              coverImage: book.coverImage,
-              currency: book.currency,
-              price: book.price,
-              hasPrice: hasDisplayPrice(book.price),
-              availableQuantity: book.quantity,
-              requestedQuantity,
-              lineTotal: book.price * requestedQuantity
-            } satisfies CartItemView;
-          })
-          .filter((item): item is CartItemView => Boolean(item))
+        cart.items.map((item) => ({
+          id: item.bookId,
+          title: item.title,
+          authorName: item.authorName ?? '',
+          coverImage: item.coverImage ?? '/og-default.svg',
+          currency: item.currency,
+          price: item.unitPrice,
+          hasPrice: hasDisplayPrice(item.unitPrice),
+          availableQuantity: item.availableQuantity ?? Number.MAX_SAFE_INTEGER,
+          requestedQuantity: item.quantity,
+          lineTotal: item.lineTotal
+        }))
       );
     } catch {
       this.errorMessage.set(this.translateService.instant('CART.LOAD_ERROR'));
@@ -148,11 +132,7 @@ export class CartPageComponent {
     this.updatingBookId.set(item.id);
 
     try {
-      if (this.shouldCheckQuantity() && nextQuantity > item.availableQuantity) {
-        throw new Error('insufficient-stock');
-      }
-
-      await this.cartFacade.updateQuantity(item.id, nextQuantity);
+      await this.cartFacade.setQuantity(item.id, Math.floor(nextQuantity));
       await this.loadCartItems();
       this.successMessage.set(
         nextQuantity > 0
@@ -166,7 +146,15 @@ export class CartPageComponent {
     }
   }
 
-  async removeItem(bookId: string) {
+  async increaseItem(item: CartItemView) {
+    await this.updateQuantity(item, String(item.requestedQuantity + 1));
+  }
+
+  async decreaseItem(item: CartItemView) {
+    await this.updateQuantity(item, String(item.requestedQuantity - 1));
+  }
+
+  async removeItem(bookId: number) {
     this.errorMessage.set(null);
     this.successMessage.set(null);
     this.updatingBookId.set(bookId);
@@ -196,10 +184,7 @@ export class CartPageComponent {
       return;
     }
 
-    const user = this.authFacade.appUser();
-    const firebaseUser = this.authFacade.firebaseUser();
-
-    if (!user || !firebaseUser) {
+    if (!this.authFacade.isLoggedIn()) {
       await this.router.navigate(['/auth/login']);
       return;
     }
@@ -209,13 +194,9 @@ export class CartPageComponent {
     this.successMessage.set(null);
 
     try {
-      const orderId = await this.ordersRepository.createOrderFromCart(
-        firebaseUser.uid,
-        user.fullName,
-        this.checkoutForm.getRawValue()
-      );
-      await this.cartFacade.refresh();
-      await this.router.navigate(['/orders/success', orderId]);
+      const order = await this.ordersRepository.createOrder(this.checkoutForm.getRawValue());
+      await this.cartFacade.clearLocal();
+      await this.router.navigate(['/orders/success', order.id]);
     } catch (error) {
       this.errorMessage.set(this.resolveCheckoutError(error));
     } finally {
@@ -224,7 +205,7 @@ export class CartPageComponent {
   }
 
   private resolveCartError(error: unknown) {
-    if (error instanceof Error && error.message === 'insufficient-stock') {
+    if (error instanceof Error && error.message.toLowerCase().includes('stock')) {
       return this.translateService.instant('CART.STOCK_ERROR');
     }
 
@@ -233,20 +214,17 @@ export class CartPageComponent {
 
   private resolveCheckoutError(error: unknown) {
     if (error instanceof Error) {
-      switch (error.message) {
-        case 'cart-empty':
-          return this.translateService.instant('CART.EMPTY_ERROR');
-        case 'book-not-active':
-          return this.translateService.instant('CART.BOOK_INACTIVE_ERROR');
-        case 'insufficient-stock':
-          return this.translateService.instant('CART.CHECKOUT_STOCK_ERROR');
+      const message = error.message.toLowerCase();
+
+      if (message.includes('empty')) {
+        return this.translateService.instant('CART.EMPTY_ERROR');
+      }
+
+      if (message.includes('stock')) {
+        return this.translateService.instant('CART.CHECKOUT_STOCK_ERROR');
       }
     }
 
     return this.translateService.instant('CART.CHECKOUT_ERROR');
-  }
-
-  private async loadQuantitySetting() {
-    this.shouldCheckQuantity.set(await this.storeSettingsRepository.shouldCheckQuantity());
   }
 }

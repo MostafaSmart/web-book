@@ -1,72 +1,68 @@
 import { inject, Injectable } from '@angular/core';
-import { collection, doc, getDoc, getDocs, orderBy, query } from 'firebase/firestore';
-import { FIREBASE_FIRESTORE } from '../../core/tokens/firebase.tokens';
-import { BannerItem } from '../../shared/models/banner-item.model';
-import { HomeContent } from '../../shared/models/home-content.model';
+import { StoreApiClient } from '../../core/api/store-api.client';
+import { BannerItem, HomeCategoryBlock, HomeContent } from '../../shared/models/home-content.model';
 import { mapBanner } from '../mappers/banner.mapper';
-
-const FALLBACK_BANNERS: BannerItem[] = [
-  {
-    id: 'fallback-1',
-    image:
-      'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1200&q=80',
-    order: 1,
-    textAr: 'اكتشف عالم الكتب الورقية',
-    textEn: 'Discover the world of printed books'
-  },
-  {
-    id: 'fallback-2',
-    image:
-      'https://images.unsplash.com/photo-1512820790803-83ca734da794?auto=format&fit=crop&w=1200&q=80',
-    order: 2,
-    textAr: 'إصدارات جديدة كل أسبوع',
-    textEn: 'Fresh arrivals every week'
-  }
-];
+import { mapBookListItems } from '../mappers/book.mapper';
+import { mapCategory } from '../mappers/category.mapper';
 
 const FALLBACK_FEATURES = ['خدمة سريعة', 'توصيل مجاني', 'موثوقية عالية', 'دعم مستمر'];
 const FALLBACK_FEATURES_EN = ['Fast service', 'Free delivery', 'High reliability', 'Continuous support'];
 
 @Injectable({ providedIn: 'root' })
 export class HomeRepository {
-  private readonly firestore = inject(FIREBASE_FIRESTORE);
+  private readonly api = inject(StoreApiClient);
 
   async getHomeContent(): Promise<HomeContent> {
-    const [banners, homeDoc] = await Promise.allSettled([
-      getDocs(query(collection(this.firestore, 'banners'), orderBy('order', 'asc'))),
-      getDoc(doc(this.firestore, 'admin', 'webHome'))
-    ]);
+    try {
+      const { data } = await this.api.post<Record<string, unknown>>('/api/store/getData', {
+        codeName: 'HOME_DATA'
+      });
 
-    const resolvedBanners =
-      banners.status === 'fulfilled'
-        ? banners.value.docs
-            .map((snapshot) => mapBanner(snapshot.id, snapshot.data()))
-            .filter((banner) => banner.image)
+      const banners = Array.isArray(data['ads'])
+        ? data['ads'].map(mapBanner).filter((item): item is BannerItem => Boolean(item && item.image))
         : [];
 
-    const resolvedFeatures =
-      homeDoc.status === 'fulfilled' && homeDoc.value.exists()
-        ? homeDoc.value.data()['fet']
-        : null;
-    const resolvedFeaturesEn =
-      homeDoc.status === 'fulfilled' && homeDoc.value.exists()
-        ? homeDoc.value.data()['fetEn']
-        : null;
+      const latestBooks = mapBookListItems(data['latestBooks']);
+      const homeCategories = Array.isArray(data['homeCategories'])
+        ? data['homeCategories']
+            .map((item) => this.mapHomeCategory(item))
+            .filter((item): item is HomeCategoryBlock => Boolean(item))
+        : [];
+
+      return {
+        banners,
+        latestBooks,
+        homeCategories,
+        features: {
+          ar: FALLBACK_FEATURES,
+          en: FALLBACK_FEATURES_EN
+        }
+      };
+    } catch {
+      return {
+        banners: [],
+        latestBooks: [],
+        homeCategories: [],
+        features: {
+          ar: FALLBACK_FEATURES,
+          en: FALLBACK_FEATURES_EN
+        }
+      };
+    }
+  }
+
+  private mapHomeCategory(value: unknown): HomeCategoryBlock | null {
+    const category = mapCategory(value);
+
+    if (!category || !value || typeof value !== 'object') {
+      return null;
+    }
+
+    const raw = value as Record<string, unknown>;
 
     return {
-      banners: resolvedBanners.length ? resolvedBanners : FALLBACK_BANNERS,
-      features: {
-        ar:
-          Array.isArray(resolvedFeatures) && resolvedFeatures.length
-            ? resolvedFeatures.map(String)
-            : FALLBACK_FEATURES,
-        en:
-          Array.isArray(resolvedFeaturesEn) && resolvedFeaturesEn.length
-            ? resolvedFeaturesEn.map(String)
-            : Array.isArray(resolvedFeatures) && resolvedFeatures.length
-              ? resolvedFeatures.map(String)
-              : FALLBACK_FEATURES_EN
-      }
+      ...category,
+      books: mapBookListItems(raw['books'])
     };
   }
 }

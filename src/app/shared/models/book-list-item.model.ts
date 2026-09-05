@@ -1,13 +1,19 @@
+import { BookTag } from './book.model';
+
 export interface BookListItem {
-  id: string;
+  id: number;
   coverImage: string;
   title: string;
-  authorId: string;
+  authorId: number;
   authorName: string;
-  categoryId: string;
+  categoryId: number;
+  categoryName: string;
   currency: string;
   price: number;
   rating: number;
   ratingCount: number;
-  createdAt: Date | null;
+  quantity: number;
+  status: string;
+  tags: BookTag[];
+  createdAt: string | null;
 }

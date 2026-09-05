@@ -5,10 +5,9 @@ import QRCode from 'qrcode';
 import { hasDisplayPrice } from '../../../core/utils/display-price';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
-import { BooksRepository } from '../../../data-access/repositories/books.repository';
 import { OrdersRepository } from '../../../data-access/repositories/orders.repository';
 import { OrderItemView } from '../../../shared/models/order-item-view.model';
-import { Order } from '../../../shared/models/order.model';
+import { Order, OrderStatus } from '../../../shared/models/order.model';
 import { AuthFacade } from '../auth.facade';
 
 @Component({
@@ -20,7 +19,6 @@ import { AuthFacade } from '../auth.facade';
 export class OrderDetailsPageComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly ordersRepository = inject(OrdersRepository);
-  private readonly booksRepository = inject(BooksRepository);
   private readonly seoService = inject(SeoService);
   private readonly translateService = inject(TranslateService);
   readonly authFacade = inject(AuthFacade);
@@ -34,19 +32,21 @@ export class OrderDetailsPageComponent {
   readonly totalAmount = computed(() => this.items().reduce((sum, item) => sum + item.lineTotal, 0));
   readonly totalBooks = computed(() => this.items().reduce((sum, item) => sum + item.quantity, 0));
   readonly hasUnpricedItems = computed(() => this.items().some((item) => !item.hasPrice));
-  readonly totalCurrency = computed(() => this.items().find((item) => item.hasPrice)?.currency ?? 'YER');
+  readonly totalCurrency = computed(
+    () => this.items().find((item) => item.hasPrice)?.currency ?? 'YER'
+  );
   readonly progressStep = computed(() => {
-    const status = this.order()?.status ?? 1;
+    const status = String(this.order()?.status ?? 'new').toLowerCase();
 
-    if (status === 0) {
+    if (status === 'cancelled' || status === '0') {
       return 0;
     }
 
-    if (status === 3) {
+    if (status === 'delivered' || status === '3') {
       return 3;
     }
 
-    if (status === 2) {
+    if (status === 'processing' || status === '2') {
       return 2;
     }
 
@@ -71,15 +71,19 @@ export class OrderDetailsPageComponent {
     void this.loadOrder();
   }
 
-  statusLabel(status: number) {
-    switch (status) {
-      case 0:
+  statusLabel(status: OrderStatus) {
+    switch (String(status).toLowerCase()) {
+      case 'cancelled':
+      case '0':
         return this.translateService.instant('ORDERS.STATUS.CANCELLED');
-      case 2:
+      case 'processing':
+      case '2':
         return this.translateService.instant('ORDERS.STATUS.PROCESSING');
-      case 3:
+      case 'delivered':
+      case '3':
         return this.translateService.instant('ORDERS.STATUS.DELIVERED');
-      case 1:
+      case 'new':
+      case '1':
       default:
         return this.translateService.instant('ORDERS.STATUS.NEW');
     }
@@ -98,26 +102,33 @@ export class OrderDetailsPageComponent {
     }
   }
 
-  formatDate(value: Date | null) {
+  formatDate(value: string | null) {
     if (!value) {
+      return this.translateService.instant('ORDERS.SOON');
+    }
+
+    const date = new Date(value);
+
+    if (!Number.isFinite(date.getTime())) {
       return this.translateService.instant('ORDERS.SOON');
     }
 
     return new Intl.DateTimeFormat(this.languageService.language() === 'ar' ? 'ar-YE' : 'en-US', {
       dateStyle: 'medium',
       timeStyle: 'short'
-    }).format(value);
+    }).format(date);
   }
 
   async copyOrderId() {
-    const orderId = this.order()?.id;
+    const order = this.order();
+    const value = order?.orderNumber || (order ? String(order.id) : '');
 
-    if (!orderId) {
+    if (!value) {
       return;
     }
 
     try {
-      await navigator.clipboard.writeText(orderId);
+      await navigator.clipboard.writeText(value);
       this.copyMessage.set(this.translateService.instant('ORDERS.DETAILS.COPY_SUCCESS'));
     } catch {
       this.copyMessage.set(this.translateService.instant('ORDERS.DETAILS.COPY_ERROR'));
@@ -126,23 +137,22 @@ export class OrderDetailsPageComponent {
 
   downloadQr() {
     const dataUrl = this.qrDataUrl();
-    const orderId = this.order()?.id;
+    const order = this.order();
 
-    if (!dataUrl || !orderId) {
+    if (!dataUrl || !order) {
       return;
     }
 
     const link = document.createElement('a');
     link.href = dataUrl;
-    link.download = `order-${orderId}.png`;
+    link.download = `order-${order.orderNumber || order.id}.png`;
     link.click();
   }
 
   private async loadOrder() {
-    const orderId = this.route.snapshot.paramMap.get('id') ?? '';
-    const userUid = this.authFacade.firebaseUser()?.uid;
+    const orderId = Number(this.route.snapshot.paramMap.get('id') ?? '');
 
-    if (!orderId || !userUid) {
+    if (!Number.isFinite(orderId) || !this.authFacade.isLoggedIn()) {
       this.errorMessage.set(this.translateService.instant('ORDERS.DETAILS.MISSING_ERROR'));
       this.loading.set(false);
       return;
@@ -154,43 +164,32 @@ export class OrderDetailsPageComponent {
 
     try {
       const order = await this.ordersRepository.getOrderById(orderId);
+      const currentUserId = this.authFacade.appUser()?.id;
 
-      if (!order || order.userId !== userUid) {
+      if (!order || (currentUserId && order.userId !== currentUserId)) {
         this.errorMessage.set(this.translateService.instant('ORDERS.DETAILS.ACCESS_ERROR'));
         return;
       }
 
       this.order.set(order);
-      const books = await this.booksRepository.getBookDetailsByIds(order.bookIds);
-      const byId = new Map(books.map((book) => [book.id, book]));
-
       this.items.set(
-        order.bookIds.map((bookId) => {
-          const book = byId.get(bookId);
-          const quantity = order.amount[bookId] ?? 0;
-
-          return {
-            id: bookId,
-            title: book?.title ?? this.translateService.instant('ORDERS.DETAILS.UNAVAILABLE_BOOK'),
-            authorName: book?.authorName ?? this.translateService.instant('ORDERS.DETAILS.UNKNOWN_DETAILS'),
-            coverImage: book?.coverImage || '/og-default.svg',
-            currency: book?.currency ?? 'YER',
-            price: book?.price ?? 0,
-            hasPrice: hasDisplayPrice(book?.price),
-            quantity,
-            lineTotal: (book?.price ?? 0) * quantity
-          } satisfies OrderItemView;
-        })
+        order.items.map((item) => ({
+          id: String(item.bookId),
+          title: item.title,
+          authorName: '',
+          coverImage: '/og-default.svg',
+          currency: item.currency,
+          price: item.unitPrice,
+          hasPrice: hasDisplayPrice(item.unitPrice),
+          quantity: item.quantity,
+          lineTotal: item.lineTotal
+        }))
       );
 
       this.qrDataUrl.set(
-        await QRCode.toDataURL(order.id, {
+        await QRCode.toDataURL(order.orderNumber || String(order.id), {
           width: 280,
-          margin: 1,
-          color: {
-            dark: '#0b2030',
-            light: '#ffffff'
-          }
+          margin: 1
         })
       );
     } catch {

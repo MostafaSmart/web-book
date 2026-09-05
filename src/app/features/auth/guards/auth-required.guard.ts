@@ -8,7 +8,7 @@ export const authRequiredGuard: CanActivateFn = async () => {
 
   await authFacade.waitUntilInitialized();
 
-  if (authFacade.firebaseUser()) {
+  if (authFacade.isLoggedIn()) {
     return true;
   }
 

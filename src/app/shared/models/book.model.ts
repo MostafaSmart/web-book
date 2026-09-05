@@ -1,23 +1,25 @@
+export interface BookTag {
+  id: number;
+  name: string;
+}
+
 export interface Book {
-  id: string;
-  authorId: string;
-  authorName: string;
-  categoryId: string;
-  categoryName: string;
-  categorySortKey: string;
-  coverImage: string;
-  createdAt: Date | null;
-  currency: string;
+  id: number;
+  title: string;
   description: string;
-  featured: boolean;
-  images: string[];
+  categoryId: number;
+  categoryName: string;
+  authorId: number;
+  authorName: string;
   price: number;
+  currency: string;
   quantity: number;
+  status: string;
   rating: number;
   ratingCount: number;
-  status: string;
-  tags: string[];
-  title: string;
-  titleSearch: string;
-  updatedAt: Date | null;
+  coverImage: string;
+  images: string[];
+  tags: BookTag[];
+  createdAt: string | null;
+  updatedAt: string | null;
 }

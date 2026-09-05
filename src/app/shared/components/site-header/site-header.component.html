@@ -72,7 +72,7 @@
             (click)="toggleProfileMenu()"
             [attr.aria-expanded]="profileMenuOpen()"
           >
-            @if (authFacade.firebaseUser()?.photoURL; as photoUrl) {
+            @if (authFacade.appUser()?.photoUrl; as photoUrl) {
               <img [src]="photoUrl" class="profile-chip__avatar" [alt]="'HEADER.PROFILE_ALT' | translate" />
             } @else {
               <span class="profile-chip__placeholder">{{ userInitial() }}</span>
@@ -134,7 +134,7 @@
       <div class="drawer__identity">
         @if (authFacade.isLoggedIn()) {
           <div class="drawer__avatar">
-            @if (authFacade.firebaseUser()?.photoURL; as photoUrl) {
+            @if (authFacade.appUser()?.photoUrl; as photoUrl) {
               <img [src]="photoUrl" [alt]="'HEADER.PROFILE_ALT' | translate" />
             } @else {
               <span>{{ userInitial() }}</span>

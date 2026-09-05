@@ -168,7 +168,7 @@ export class AuthorsPageComponent {
     this.loading.set(true);
 
     try {
-      this.topAuthors.set(await this.authorsRepository.getTopAuthorsByBookCount());
+      this.topAuthors.set(await this.authorsRepository.getTopAuthors());
     } finally {
       this.loading.set(false);
     }

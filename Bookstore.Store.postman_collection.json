@@ -1,0 +1,888 @@
+{
+  "info": {
+    "name": "Bookstore Store API",
+    "description": "Customer-facing store APIs (auth, catalog, cart, orders, ads, settings).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:8787"
+    },
+    {
+      "key": "userToken",
+      "value": ""
+    },
+    {
+      "key": "registrationToken",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "Root",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"name\": \"Bookstore API\",\n    \"version\": \"1.0.0\",\n    \"storeBase\": \"/api/store\",\n    \"adminBase\": \"/api/admin\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/health"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"status\": \"ok\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Google Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/auth/google",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"googleToken\": \"GOOGLE_ID_TOKEN_HERE\",\n  \"fcmToken\": \"optional-fcm-token\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Profile complete",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"profileComplete\": true,\n    \"token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n    \"user\": {\n      \"id\": 1,\n      \"email\": \"user@gmail.com\",\n      \"displayName\": \"User Name\",\n      \"photoUrl\": \"https://lh3.googleusercontent.com/a/xxx\",\n      \"fullName\": \"مصطفى امين\",\n      \"phone\": \"777296572\",\n      \"fcmToken\": \"optional-fcm-token\",\n      \"profileComplete\": true,\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data) {",
+                  "  if (json.data.token) pm.collectionVariables.set('userToken', json.data.token);",
+                  "  if (json.data.registrationToken) pm.collectionVariables.set('registrationToken', json.data.registrationToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Complete Profile",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/auth/complete-profile",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"registrationToken\": \"{{registrationToken}}\",\n  \"fullName\": \"مصطفى امين علي عبدالملك\",\n  \"phone\": \"777296572\",\n  \"fcmToken\": \"optional-fcm-token\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"profileComplete\": true,\n    \"token\": \"eyJhbGciOiJIUzI1NiJ9...\",\n    \"user\": {\n      \"id\": 1,\n      \"email\": \"user@gmail.com\",\n      \"fullName\": \"مصطفى امين علي عبدالملك\",\n      \"phone\": \"777296572\",\n      \"profileComplete\": true\n    }\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ],
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const json = pm.response.json();",
+                  "if (json && json.data) {",
+                  "  if (json.data.token) pm.collectionVariables.set('userToken', json.data.token);",
+                  "  if (json.data.registrationToken) pm.collectionVariables.set('registrationToken', json.data.registrationToken);",
+                  "}"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Catalog",
+      "item": [
+        {
+          "name": "List Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/categories?page=1&limit=20&q="
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"روايات\",\n      \"description\": \"روايات أدبية\",\n      \"active\": true,\n      \"homeOrder\": 1,\n      \"sortOrder\": 1,\n      \"imageUrl\": \"https://ik.imagekit.io/demo/cat.jpg\",\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n      \"deletedAt\": null\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 2,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Search Categories",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/categories?q=روايات"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"روايات\",\n      \"description\": \"روايات أدبية\",\n      \"active\": true,\n      \"homeOrder\": 1,\n      \"sortOrder\": 1,\n      \"imageUrl\": \"https://ik.imagekit.io/demo/cat.jpg\",\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n      \"deletedAt\": null\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/categories/2"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"روايات\",\n    \"description\": \"روايات أدبية\",\n    \"active\": true,\n    \"homeOrder\": 1,\n    \"sortOrder\": 1,\n    \"imageUrl\": \"https://ik.imagekit.io/demo/cat.jpg\",\n    \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n    \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n    \"deletedAt\": null\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Books by Category",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/categories/2/books?page=1&limit=20&sort=newest"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"لا تستيقظي\",\n      \"description\": \"رواية مشوقة\",\n      \"categoryId\": 2,\n      \"categoryName\": \"روايات\",\n      \"authorId\": 1,\n      \"author\": \"ليز لاولر\",\n      \"price\": 2200,\n      \"currency\": \"YER\",\n      \"quantity\": 15,\n      \"status\": \"active\",\n      \"rating\": 4.3,\n      \"ratingCount\": 12,\n      \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n      \"images\": [],\n      \"tags\": [\n        {\n          \"id\": 1,\n          \"name\": \"تشويق\",\n          \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n          \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n          \"deletedAt\": null\n        }\n      ],\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 2,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Authors",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/authors?q="
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"ليز لاولر\",\n      \"bio\": \"كاتبة روائية\",\n      \"photoUrl\": \"https://ik.imagekit.io/demo/author.jpg\",\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n      \"deletedAt\": null\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 2,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Author",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/authors/1"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"name\": \"ليز لاولر\",\n    \"bio\": \"كاتبة روائية\",\n    \"photoUrl\": \"https://ik.imagekit.io/demo/author.jpg\",\n    \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n    \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n    \"deletedAt\": null\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Books by Author",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/authors/1/books"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"لا تستيقظي\",\n      \"description\": \"رواية مشوقة\",\n      \"categoryId\": 2,\n      \"categoryName\": \"روايات\",\n      \"authorId\": 1,\n      \"author\": \"ليز لاولر\",\n      \"price\": 2200,\n      \"currency\": \"YER\",\n      \"quantity\": 15,\n      \"status\": \"active\",\n      \"rating\": 4.3,\n      \"ratingCount\": 12,\n      \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n      \"images\": [],\n      \"tags\": [\n        {\n          \"id\": 1,\n          \"name\": \"تشويق\",\n          \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n          \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n          \"deletedAt\": null\n        }\n      ],\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 2,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Tags",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/tags"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"name\": \"تشويق\",\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n      \"deletedAt\": null\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 2,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Books by Tag",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/tags/1/books"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"لا تستيقظي\",\n      \"description\": \"رواية مشوقة\",\n      \"categoryId\": 2,\n      \"categoryName\": \"روايات\",\n      \"authorId\": 1,\n      \"author\": \"ليز لاولر\",\n      \"price\": 2200,\n      \"currency\": \"YER\",\n      \"quantity\": 15,\n      \"status\": \"active\",\n      \"rating\": 4.3,\n      \"ratingCount\": 12,\n      \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n      \"images\": [],\n      \"tags\": [\n        {\n          \"id\": 1,\n          \"name\": \"تشويق\",\n          \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n          \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n          \"deletedAt\": null\n        }\n      ],\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 2,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Latest 20 Books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/books/latest"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"لا تستيقظي\",\n      \"description\": \"رواية مشوقة\",\n      \"categoryId\": 2,\n      \"categoryName\": \"روايات\",\n      \"authorId\": 1,\n      \"author\": \"ليز لاولر\",\n      \"price\": 2200,\n      \"currency\": \"YER\",\n      \"quantity\": 15,\n      \"status\": \"active\",\n      \"rating\": 4.3,\n      \"ratingCount\": 12,\n      \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n      \"images\": [],\n      \"tags\": [\n        {\n          \"id\": 1,\n          \"name\": \"تشويق\",\n          \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n          \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n          \"deletedAt\": null\n        }\n      ],\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Search Books with Filters",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/books?q=&sort=rating&categoryId=&authorId=&tagId=&page=1&limit=20"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"لا تستيقظي\",\n      \"description\": \"رواية مشوقة\",\n      \"categoryId\": 2,\n      \"categoryName\": \"روايات\",\n      \"authorId\": 1,\n      \"author\": \"ليز لاولر\",\n      \"price\": 2200,\n      \"currency\": \"YER\",\n      \"quantity\": 15,\n      \"status\": \"active\",\n      \"rating\": 4.3,\n      \"ratingCount\": 12,\n      \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n      \"images\": [],\n      \"tags\": [\n        {\n          \"id\": 1,\n          \"name\": \"تشويق\",\n          \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n          \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n          \"deletedAt\": null\n        }\n      ],\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 2,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Book",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/books/1"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"title\": \"لا تستيقظي\",\n    \"description\": \"رواية مشوقة\",\n    \"categoryId\": 2,\n    \"categoryName\": \"روايات\",\n    \"authorId\": 1,\n    \"author\": \"ليز لاولر\",\n    \"price\": 2200,\n    \"currency\": \"YER\",\n    \"quantity\": 15,\n    \"status\": \"active\",\n    \"rating\": 4.3,\n    \"ratingCount\": 12,\n    \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n    \"images\": [],\n    \"tags\": [\n      {\n        \"id\": 1,\n        \"name\": \"تشويق\",\n        \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n        \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n        \"deletedAt\": null\n      }\n    ],\n    \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n    \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "Get Cart",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/cart"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"items\": [\n      {\n        \"bookId\": 1,\n        \"title\": \"لا تستيقظي\",\n        \"unitPrice\": 2200,\n        \"currency\": \"YER\",\n        \"quantity\": 2,\n        \"lineTotal\": 4400\n      }\n    ],\n    \"itemsCount\": 1,\n    \"totalQuantity\": 2,\n    \"subtotal\": 4400,\n    \"currency\": \"YER\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Add / Increase Item",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/cart/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 1,\n  \"quantity\": 4\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"items\": [\n      {\n        \"bookId\": 1,\n        \"title\": \"لا تستيقظي\",\n        \"unitPrice\": 2200,\n        \"currency\": \"YER\",\n        \"quantity\": 4,\n        \"lineTotal\": 8800\n      }\n    ],\n    \"itemsCount\": 1,\n    \"totalQuantity\": 4,\n    \"subtotal\": 8800,\n    \"currency\": \"YER\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Increase Item by 1 (no quantity)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/cart/items",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 1\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"items\": [\n      {\n        \"bookId\": 1,\n        \"title\": \"لا تستيقظي\",\n        \"unitPrice\": 2200,\n        \"currency\": \"YER\",\n        \"quantity\": 2,\n        \"lineTotal\": 4400\n      }\n    ],\n    \"itemsCount\": 1,\n    \"totalQuantity\": 2,\n    \"subtotal\": 4400,\n    \"currency\": \"YER\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Decrease Item by 1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/cart/items/decrease",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 1\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"items\": [\n      {\n        \"bookId\": 1,\n        \"title\": \"لا تستيقظي\",\n        \"unitPrice\": 2200,\n        \"currency\": \"YER\",\n        \"quantity\": 1,\n        \"lineTotal\": 2200\n      }\n    ],\n    \"itemsCount\": 1,\n    \"totalQuantity\": 1,\n    \"subtotal\": 2200,\n    \"currency\": \"YER\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Remove Item (quantity 0)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/cart/items/decrease",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 1,\n  \"quantity\": 0\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"items\": [],\n    \"itemsCount\": 0,\n    \"totalQuantity\": 0,\n    \"subtotal\": 0,\n    \"currency\": \"YER\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Favorites",
+      "item": [
+        {
+          "name": "Toggle Favorite",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/favorites/toggle",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": 1\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"bookId\": 1,\n    \"favorited\": true\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "List Favorites",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/favorites"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"title\": \"لا تستيقظي\",\n      \"description\": \"رواية مشوقة\",\n      \"categoryId\": 2,\n      \"categoryName\": \"روايات\",\n      \"authorId\": 1,\n      \"author\": \"ليز لاولر\",\n      \"price\": 2200,\n      \"currency\": \"YER\",\n      \"quantity\": 15,\n      \"status\": \"active\",\n      \"rating\": 4.3,\n      \"ratingCount\": 12,\n      \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n      \"images\": [],\n      \"tags\": [\n        {\n          \"id\": 1,\n          \"name\": \"تشويق\",\n          \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n          \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n          \"deletedAt\": null\n        }\n      ],\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  ],\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "Checkout / Create Order",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/orders",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"governorate\": \"صنعاء\",\n  \"address\": \"شارع الزبيري\",\n  \"contactPhone\": \"777296572\",\n  \"notes\": \"التسليم مساءً\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Created example",
+              "status": "Created",
+              "code": 201,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"orderNumber\": \"ORD-20260904-0001\",\n    \"userId\": 1,\n    \"status\": \"new\",\n    \"governorate\": \"صنعاء\",\n    \"address\": \"شارع الزبيري\",\n    \"contactPhone\": \"777296572\",\n    \"notes\": null,\n    \"subtotal\": 4400,\n    \"currency\": \"YER\",\n    \"items\": [\n      {\n        \"id\": 1,\n        \"bookId\": 1,\n        \"title\": \"لا تستيقظي\",\n        \"unitPrice\": 2200,\n        \"currency\": \"YER\",\n        \"quantity\": 2,\n        \"lineTotal\": 4400\n      }\n    ],\n    \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n    \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "List My Orders",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/orders?page=1&limit=20"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"orderNumber\": \"ORD-20260904-0001\",\n      \"userId\": 1,\n      \"status\": \"new\",\n      \"governorate\": \"صنعاء\",\n      \"address\": \"شارع الزبيري\",\n      \"contactPhone\": \"777296572\",\n      \"notes\": null,\n      \"subtotal\": 4400,\n      \"currency\": \"YER\",\n      \"items\": [\n        {\n          \"id\": 1,\n          \"bookId\": 1,\n          \"title\": \"لا تستيقظي\",\n          \"unitPrice\": 2200,\n          \"currency\": \"YER\",\n          \"quantity\": 2,\n          \"lineTotal\": 4400\n        }\n      ],\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  ],\n  \"meta\": {\n    \"page\": 1,\n    \"limit\": 20,\n    \"total\": 1,\n    \"totalPages\": 1\n  },\n  \"error\": null\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get My Order",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{userToken}}"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/orders/1"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"id\": 1,\n    \"orderNumber\": \"ORD-20260904-0001\",\n    \"userId\": 1,\n    \"status\": \"new\",\n    \"governorate\": \"صنعاء\",\n    \"address\": \"شارع الزبيري\",\n    \"contactPhone\": \"777296572\",\n    \"notes\": null,\n    \"subtotal\": 4400,\n    \"currency\": \"YER\",\n    \"items\": [\n      {\n        \"id\": 1,\n        \"bookId\": 1,\n        \"title\": \"لا تستيقظي\",\n        \"unitPrice\": 2200,\n        \"currency\": \"YER\",\n        \"quantity\": 2,\n        \"lineTotal\": 4400\n      }\n    ],\n    \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n    \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ads",
+      "item": [
+        {
+          "name": "List Ads",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/ads"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    {\n      \"id\": 1,\n      \"text\": \"عرض خاص\",\n      \"sortOrder\": 1,\n      \"imageUrl\": \"https://ik.imagekit.io/demo/ad.jpg\",\n      \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n      \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n    }\n  ],\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Get Data",
+      "item": [
+        {
+          "name": "HOME_DATA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/store/getData",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codeName\": \"HOME_DATA\"\n}"
+            }
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"ads\": [\n      {\n        \"id\": 1,\n        \"text\": \"عرض خاص\",\n        \"sortOrder\": 1,\n        \"imageUrl\": \"https://ik.imagekit.io/demo/ad.jpg\",\n        \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n        \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n      }\n    ],\n    \"latestBooks\": [\n      {\n        \"id\": 1,\n        \"title\": \"لا تستيقظي\",\n        \"description\": \"رواية مشوقة\",\n        \"categoryId\": 2,\n        \"categoryName\": \"روايات\",\n        \"authorId\": 1,\n        \"author\": \"ليز لاولر\",\n        \"price\": 2200,\n        \"currency\": \"YER\",\n        \"quantity\": 15,\n        \"status\": \"active\",\n        \"rating\": 4.3,\n        \"ratingCount\": 12,\n        \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n        \"images\": [],\n        \"tags\": [\n          {\n            \"id\": 1,\n            \"name\": \"تشويق\",\n            \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n            \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n            \"deletedAt\": null\n          }\n        ],\n        \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n        \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n      }\n    ],\n    \"homeCategories\": [\n      {\n        \"id\": 1,\n        \"name\": \"روايات\",\n        \"description\": \"روايات أدبية\",\n        \"active\": true,\n        \"homeOrder\": 1,\n        \"sortOrder\": 1,\n        \"imageUrl\": \"https://ik.imagekit.io/demo/cat.jpg\",\n        \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n        \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n        \"deletedAt\": null,\n        \"books\": [\n          {\n            \"id\": 1,\n            \"title\": \"لا تستيقظي\",\n            \"description\": \"رواية مشوقة\",\n            \"categoryId\": 2,\n            \"categoryName\": \"روايات\",\n            \"authorId\": 1,\n            \"author\": \"ليز لاولر\",\n            \"price\": 2200,\n            \"currency\": \"YER\",\n            \"quantity\": 15,\n            \"status\": \"active\",\n            \"rating\": 4.3,\n            \"ratingCount\": 12,\n            \"coverImage\": \"https://ik.imagekit.io/demo/book-cover.jpg\",\n            \"images\": [],\n            \"tags\": [\n              {\n                \"id\": 1,\n                \"name\": \"تشويق\",\n                \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n                \"updatedAt\": \"2026-09-04T00:00:00.000Z\",\n                \"deletedAt\": null\n              }\n            ],\n            \"createdAt\": \"2026-09-04T00:00:00.000Z\",\n            \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n          }\n        ]\n      }\n    ]\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Settings",
+      "item": [
+        {
+          "name": "Get Settings",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/store/settings"
+          },
+          "response": [
+            {
+              "name": "Success example",
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"storeName\": \"مكتبة نوارة\",\n    \"aboutAr\": \"متجر كتب يمني\",\n    \"aboutEn\": \"Yemeni bookstore\",\n    \"phone\": \"777000111\",\n    \"facebookUrl\": \"https://facebook.com/example\",\n    \"instagramUrl\": \"https://instagram.com/example\",\n    \"websiteUrl\": \"https://example.com\",\n    \"whatsappUrl\": \"https://wa.me/967777000111\",\n    \"updatedAt\": \"2026-09-04T00:00:00.000Z\"\n  },\n  \"meta\": null,\n  \"error\": null\n}"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

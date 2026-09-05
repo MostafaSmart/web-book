@@ -1,158 +1,48 @@
 import { inject, Injectable } from '@angular/core';
-import {
-  DocumentReference,
-  doc,
-  getDoc,
-  runTransaction,
-  serverTimestamp,
-  deleteDoc
-} from 'firebase/firestore';
-import { FIREBASE_FIRESTORE } from '../../core/tokens/firebase.tokens';
-import { coerceFirestoreDate } from '../../core/utils/firestore-date';
+import { StoreApiClient } from '../../core/api/store-api.client';
 import { Cart } from '../../shared/models/cart.model';
+import { mapCart } from '../mappers/cart.mapper';
 
 @Injectable({ providedIn: 'root' })
 export class CartsRepository {
-  private readonly firestore = inject(FIREBASE_FIRESTORE);
+  private readonly api = inject(StoreApiClient);
 
-  async getCart(userUid: string): Promise<Cart | null> {
-    const snapshot = await getDoc(doc(this.firestore, 'carts', userUid));
+  async getCart(): Promise<Cart> {
+    const { data } = await this.api.get<unknown>('/api/store/cart');
+    return mapCart(data);
+  }
 
-    if (!snapshot.exists()) {
-      return null;
+  async addToCart(bookId: number, quantity = 1): Promise<Cart> {
+    const body: Record<string, number> = { bookId };
+
+    if (quantity !== 1) {
+      body['quantity'] = quantity;
     }
 
-    const data = snapshot.data();
-    const bookRefs = Array.isArray(data['books']) ? (data['books'] as DocumentReference[]) : [];
-    const amount = this.normalizeAmountMap(data['amount']);
-    const userRef = data['user'] as DocumentReference | undefined;
-
-    return {
-      userId: userRef?.id ?? userUid,
-      bookIds: bookRefs.map((item) => item.id),
-      amount,
-      createdAt: coerceFirestoreDate(data['createdAt'])
-    };
+    const { data } = await this.api.post<unknown>('/api/store/cart/items', body);
+    return mapCart(data);
   }
 
-  async addToCart(userUid: string, bookId: string, quantity: number) {
-    const cartRef = doc(this.firestore, 'carts', userUid);
-    const userRef = doc(this.firestore, 'users', userUid);
-    const bookRef = doc(this.firestore, 'books', bookId);
-
-    await runTransaction(this.firestore, async (transaction) => {
-      const snapshot = await transaction.get(cartRef);
-      const currentData = snapshot.data();
-      const currentRefs = Array.isArray(currentData?.['books'])
-        ? (currentData?.['books'] as DocumentReference[])
-        : [];
-      const currentAmount = this.normalizeAmountMap(currentData?.['amount']);
-      const nextQuantity = (currentAmount[bookId] ?? 0) + quantity;
-      const nextRefs = this.mergeBookRefs(currentRefs, bookRef);
-
-      transaction.set(
-        cartRef,
-        {
-          books: nextRefs,
-          amount: {
-            ...currentAmount,
-            [bookId]: nextQuantity
-          },
-          user: userRef,
-          createdAt: currentData?.['createdAt'] ?? serverTimestamp()
-        },
-        { merge: true }
-      );
-    });
-  }
-
-  async updateCartItemQuantity(userUid: string, bookId: string, quantity: number) {
+  async setItemQuantity(bookId: number, quantity: number): Promise<Cart> {
     if (quantity <= 0) {
-      await this.removeCartItem(userUid, bookId);
-      return;
+      return this.removeItem(bookId);
     }
 
-    const cartRef = doc(this.firestore, 'carts', userUid);
-
-    await runTransaction(this.firestore, async (transaction) => {
-      const snapshot = await transaction.get(cartRef);
-
-      if (!snapshot.exists()) {
-        return;
-      }
-
-      const currentData = snapshot.data();
-      const currentRefs = Array.isArray(currentData['books'])
-        ? (currentData['books'] as DocumentReference[])
-        : [];
-      const currentAmount = this.normalizeAmountMap(currentData['amount']);
-
-      transaction.set(
-        cartRef,
-        {
-          books: currentRefs,
-          amount: {
-            ...currentAmount,
-            [bookId]: quantity
-          }
-        },
-        { merge: true }
-      );
-    });
+    return this.addToCart(bookId, quantity);
   }
 
-  async removeCartItem(userUid: string, bookId: string) {
-    const cartRef = doc(this.firestore, 'carts', userUid);
+  async decreaseItem(bookId: number, quantity?: number): Promise<Cart> {
+    const body: Record<string, number> = { bookId };
 
-    await runTransaction(this.firestore, async (transaction) => {
-      const snapshot = await transaction.get(cartRef);
-
-      if (!snapshot.exists()) {
-        return;
-      }
-
-      const currentData = snapshot.data();
-      const currentRefs = Array.isArray(currentData['books'])
-        ? (currentData['books'] as DocumentReference[])
-        : [];
-      const currentAmount = this.normalizeAmountMap(currentData['amount']);
-      const nextAmount = { ...currentAmount };
-      delete nextAmount[bookId];
-      const nextRefs = currentRefs.filter((item) => item.id !== bookId);
-
-      if (!nextRefs.length) {
-        transaction.delete(cartRef);
-        return;
-      }
-
-      transaction.set(
-        cartRef,
-        {
-          books: nextRefs,
-          amount: nextAmount
-        },
-        { merge: true }
-      );
-    });
-  }
-
-  async deleteCart(userUid: string) {
-    await deleteDoc(doc(this.firestore, 'carts', userUid));
-  }
-
-  private normalizeAmountMap(value: unknown): Record<string, number> {
-    if (!value || typeof value !== 'object') {
-      return {};
+    if (quantity !== undefined) {
+      body['quantity'] = quantity;
     }
 
-    return Object.fromEntries(
-      Object.entries(value as Record<string, unknown>).map(([key, item]) => [key, Number(item ?? 0)])
-    );
+    const { data } = await this.api.post<unknown>('/api/store/cart/items/decrease', body);
+    return mapCart(data);
   }
 
-  private mergeBookRefs(currentRefs: DocumentReference[], nextRef: DocumentReference) {
-    const uniqueRefs = new Map(currentRefs.map((item) => [item.id, item]));
-    uniqueRefs.set(nextRef.id, nextRef);
-    return [...uniqueRefs.values()];
+  async removeItem(bookId: number): Promise<Cart> {
+    return this.decreaseItem(bookId, 0);
   }
 }

@@ -1,6 +1,19 @@
+export interface CartItem {
+  bookId: number;
+  title: string;
+  unitPrice: number;
+  currency: string;
+  quantity: number;
+  lineTotal: number;
+  coverImage?: string;
+  authorName?: string;
+  availableQuantity?: number;
+}
+
 export interface Cart {
-  userId: string;
-  bookIds: string[];
-  amount: Record<string, number>;
-  createdAt: Date | null;
+  items: CartItem[];
+  itemsCount: number;
+  totalQuantity: number;
+  subtotal: number;
+  currency: string;
 }

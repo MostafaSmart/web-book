@@ -46,7 +46,7 @@
             <input
               type="number"
               min="1"
-              [max]="shouldCheckQuantity() ? item.quantity : null"
+              [max]="item.quantity > 0 ? item.quantity : null"
               [value]="quantity()"
               (input)="updateQuantity($event)"
             />

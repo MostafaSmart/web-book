@@ -1,50 +1,79 @@
-import { DocumentData } from 'firebase/firestore';
-import { coerceFirestoreDate } from '../../core/utils/firestore-date';
-import { BookDetails } from '../../shared/models/book-details.model';
+import { Book, BookTag } from '../../shared/models/book.model';
 import { BookListItem } from '../../shared/models/book-list-item.model';
 
-function resolveReferenceId(value: unknown): string {
-  if (value && typeof value === 'object' && 'id' in value) {
-    const id = (value as { id?: unknown }).id;
-    return typeof id === 'string' ? id : '';
+function mapTags(value: unknown): BookTag[] {
+  if (!Array.isArray(value)) {
+    return [];
   }
 
-  if (typeof value === 'string') {
-    const parts = value.split('/');
-    return parts[parts.length - 1] ?? '';
-  }
+  return value
+    .map((item) => {
+      if (!item || typeof item !== 'object') {
+        return null;
+      }
 
-  return '';
+      const raw = item as Record<string, unknown>;
+      const id = Number(raw['id']);
+
+      if (!Number.isFinite(id)) {
+        return null;
+      }
+
+      return {
+        id,
+        name: String(raw['name'] ?? '')
+      };
+    })
+    .filter((item): item is BookTag => Boolean(item));
 }
 
-export function mapBookDetails(id: string, data: DocumentData): BookDetails {
+export function mapBook(value: unknown): Book | null {
+  if (!value || typeof value !== 'object') {
+    return null;
+  }
+
+  const raw = value as Record<string, unknown>;
+  const id = Number(raw['id']);
+
+  if (!Number.isFinite(id)) {
+    return null;
+  }
+
+  const authorName =
+    typeof raw['author'] === 'string'
+      ? raw['author']
+      : typeof raw['authorName'] === 'string'
+        ? raw['authorName']
+        : '';
+
   return {
     id,
-    authorId: resolveReferenceId(data['authorRef']),
-    authorName: '',
-    categoryId: String(data['categoryId'] ?? ''),
-    categoryName: String(data['categoryName'] ?? ''),
-    categorySortKey: String(data['categorySortKey'] ?? ''),
-    coverImage: String(data['coverImage'] ?? ''),
-    createdAt: coerceFirestoreDate(data['createdAt']),
-    currency: String(data['currency'] ?? 'YER'),
-    description: String(data['description'] ?? ''),
-    featured: Boolean(data['featured']),
-    images: Array.isArray(data['images']) ? data['images'].map(String) : [],
-    price: Number(data['price'] ?? 0),
-    quantity: Number(data['quantity'] ?? 0),
-    rating: Number(data['rating'] ?? 0),
-    ratingCount: Number(data['ratingCount'] ?? 0),
-    status: String(data['status'] ?? ''),
-    tags: Array.isArray(data['tags']) ? data['tags'].map(String) : [],
-    title: String(data['title'] ?? ''),
-    titleSearch: String(data['titleSearch'] ?? ''),
-    updatedAt: coerceFirestoreDate(data['updatedAt'])
+    title: String(raw['title'] ?? ''),
+    description: String(raw['description'] ?? ''),
+    categoryId: Number(raw['categoryId'] ?? 0) || 0,
+    categoryName: String(raw['categoryName'] ?? ''),
+    authorId: Number(raw['authorId'] ?? 0) || 0,
+    authorName,
+    price: Number(raw['price'] ?? 0) || 0,
+    currency: String(raw['currency'] ?? ''),
+    quantity: Number(raw['quantity'] ?? 0) || 0,
+    status: String(raw['status'] ?? ''),
+    rating: Number(raw['rating'] ?? 0) || 0,
+    ratingCount: Number(raw['ratingCount'] ?? 0) || 0,
+    coverImage: String(raw['coverImage'] ?? ''),
+    images: Array.isArray(raw['images']) ? raw['images'].map(String) : [],
+    tags: mapTags(raw['tags']),
+    createdAt: typeof raw['createdAt'] === 'string' ? raw['createdAt'] : null,
+    updatedAt: typeof raw['updatedAt'] === 'string' ? raw['updatedAt'] : null
   };
 }
 
-export function mapBookListItem(id: string, data: DocumentData): BookListItem {
-  const book = mapBookDetails(id, data);
+export function mapBookListItem(value: unknown): BookListItem | null {
+  const book = mapBook(value);
+
+  if (!book) {
+    return null;
+  }
 
   return {
     id: book.id,
@@ -53,10 +82,22 @@ export function mapBookListItem(id: string, data: DocumentData): BookListItem {
     authorId: book.authorId,
     authorName: book.authorName,
     categoryId: book.categoryId,
+    categoryName: book.categoryName,
     currency: book.currency,
     price: book.price,
     rating: book.rating,
     ratingCount: book.ratingCount,
+    quantity: book.quantity,
+    status: book.status,
+    tags: book.tags,
     createdAt: book.createdAt
   };
+}
+
+export function mapBookListItems(values: unknown): BookListItem[] {
+  if (!Array.isArray(values)) {
+    return [];
+  }
+
+  return values.map(mapBookListItem).filter((item): item is BookListItem => Boolean(item));
 }

@@ -6,7 +6,6 @@ import { hasDisplayPrice } from '../../../../core/utils/display-price';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { BooksRepository } from '../../../../data-access/repositories/books.repository';
-import { StoreSettingsRepository } from '../../../../data-access/repositories/store-settings.repository';
 import { BookDetails } from '../../../../shared/models/book-details.model';
 import { AuthFacade } from '../../../auth/auth.facade';
 import { CartFacade } from '../../cart.facade';
@@ -23,7 +22,6 @@ export class BookDetailsPageComponent {
   private readonly booksRepository = inject(BooksRepository);
   private readonly seoService = inject(SeoService);
   private readonly cartFacade = inject(CartFacade);
-  private readonly storeSettingsRepository = inject(StoreSettingsRepository);
   private readonly translateService = inject(TranslateService);
   readonly languageService = inject(LanguageService);
   readonly authFacade = inject(AuthFacade);
@@ -33,7 +31,6 @@ export class BookDetailsPageComponent {
   readonly cartLoading = signal(false);
   readonly showFullDescription = signal(false);
   readonly quantity = signal(1);
-  readonly shouldCheckQuantity = signal(true);
   readonly cartMessage = signal<string | null>(null);
   readonly cartError = signal<string | null>(null);
   readonly hasDisplayPrice = hasDisplayPrice;
@@ -111,14 +108,13 @@ export class BookDetailsPageComponent {
     });
 
     void this.loadBook();
-    void this.loadQuantitySetting();
   }
 
   async loadBook() {
     this.loading.set(true);
-    const bookId = this.route.snapshot.paramMap.get('id');
+    const bookId = Number(this.route.snapshot.paramMap.get('id'));
 
-    if (!bookId) {
+    if (!Number.isFinite(bookId)) {
       this.loading.set(false);
       return;
     }
@@ -172,7 +168,7 @@ export class BookDetailsPageComponent {
       return;
     }
 
-    if (quantity <= 0 || (this.shouldCheckQuantity() && quantity > book.quantity)) {
+    if (quantity <= 0 || (book.quantity > 0 && quantity > book.quantity)) {
       this.cartError.set(this.translateService.instant('BOOKS.DETAILS.STOCK_ERROR'));
       return;
     }
@@ -187,9 +183,5 @@ export class BookDetailsPageComponent {
     } finally {
       this.cartLoading.set(false);
     }
-  }
-
-  private async loadQuantitySetting() {
-    this.shouldCheckQuantity.set(await this.storeSettingsRepository.shouldCheckQuantity());
   }
 }

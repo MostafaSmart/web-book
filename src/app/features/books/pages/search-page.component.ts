@@ -48,14 +48,16 @@ export class SearchPageComponent {
   readonly executedTerm = signal('');
   readonly filterMode = signal<SearchFilterMode>('category');
   readonly selectedCategoryId = signal('');
-  readonly selectedAuthorId = signal('');
+  readonly selectedAuthorId = signal<number | ''>('');
   readonly authorQuery = signal('');
   readonly availableSorts: BookSortOption[] = ['newest', 'topRated', 'priceLow', 'priceHigh'];
-  readonly results = computed(() => sortBooksByOption(this.rawResults(), this.form.controls.sort.getRawValue()));
+  readonly results = computed(() =>
+    sortBooksByOption(this.rawResults(), this.form.controls.sort.getRawValue())
+  );
   readonly hasSearched = computed(() => this.executedTerm().length >= 2);
   readonly isAuthorMode = computed(() => this.filterMode() === 'author');
   readonly selectedCategoryName = computed(() => {
-    const categoryId = this.selectedCategoryId();
+    const categoryId = Number(this.selectedCategoryId());
     return this.categories().find((category) => category.id === categoryId)?.name ?? '';
   });
   readonly selectedAuthorName = computed(() => {
@@ -82,7 +84,7 @@ export class SearchPageComponent {
     term: '',
     filterMode: 'category' as SearchFilterMode,
     categoryId: '',
-    authorId: '',
+    authorId: '' as string | number,
     authorQuery: '',
     sort: 'newest' as BookSortOption
   });
@@ -144,7 +146,8 @@ export class SearchPageComponent {
     this.form.controls.authorId.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => {
-        this.selectedAuthorId.set(value ?? '');
+        const numeric = Number(value);
+        this.selectedAuthorId.set(Number.isFinite(numeric) && numeric > 0 ? numeric : '');
       });
 
     this.form.controls.authorQuery.valueChanges
@@ -180,12 +183,15 @@ export class SearchPageComponent {
         queryParamsHandling: 'merge',
         replaceUrl: true
       });
-      const results = await this.booksRepository.searchBooks(
-        term,
-        this.activeCategoryId(),
-        this.activeAuthorId()
-      );
-      this.rawResults.set(results);
+      const result = await this.booksRepository.searchBooks({
+        q: term,
+        categoryId: this.activeCategoryId(),
+        authorId: this.activeAuthorId(),
+        sort: this.form.controls.sort.getRawValue(),
+        limit: 40,
+        page: 1
+      });
+      this.rawResults.set(result.items);
       this.executedTerm.set(term);
       this.filtersOpen.set(false);
     } finally {
@@ -264,11 +270,16 @@ export class SearchPageComponent {
     return author.id;
   }
 
-  private activeCategoryId() {
-    return this.filterMode() === 'category' ? this.selectedCategoryId() : '';
+  private activeCategoryId(): number | '' {
+    if (this.filterMode() !== 'category') {
+      return '';
+    }
+
+    const numeric = Number(this.selectedCategoryId());
+    return Number.isFinite(numeric) && numeric > 0 ? numeric : '';
   }
 
-  private activeAuthorId() {
+  private activeAuthorId(): number | '' {
     return this.filterMode() === 'author' ? this.selectedAuthorId() : '';
   }
 
@@ -286,7 +297,8 @@ export class SearchPageComponent {
     this.loadingAuthors.set(true);
 
     try {
-      this.authors.set(await this.authorsRepository.getAuthors());
+      const result = await this.authorsRepository.getAuthors('', 1, 100);
+      this.authors.set(result.items);
     } finally {
       this.loadingAuthors.set(false);
     }

@@ -31,8 +31,8 @@
                     (mousedown)="$event.preventDefault()"
                     (click)="chooseSuggestion(suggestion)"
                   >
-                    @if (suggestion.image) {
-                      <img [src]="suggestion.image" [alt]="suggestion.name" />
+                    @if (suggestion.photoUrl) {
+                      <img [src]="suggestion.photoUrl" [alt]="suggestion.name" />
                     } @else {
                       <span class="authors-suggestion-item__placeholder">
                         {{ authorInitial(suggestion.name) }}
@@ -71,8 +71,8 @@
       @for (author of displayedAuthors(); track trackAuthor($index, author)) {
         <a class="author-card" [routerLink]="['/authors', author.id]">
           <div class="author-card__media">
-            @if (author.image) {
-              <img [src]="author.image" [alt]="author.name" />
+            @if (author.photoUrl) {
+              <img [src]="author.photoUrl" [alt]="author.name" />
             } @else {
               <div class="author-card__placeholder">
                 <span>{{ authorInitial(author.name) }}</span>
@@ -82,7 +82,7 @@
 
           <div class="author-card__body">
             <h3>{{ author.name }}</h3>
-            <p>{{ author.about || ('AUTHORS.LIST.CARD_FALLBACK' | translate) }}</p>
+            <p>{{ author.bio || ('AUTHORS.LIST.CARD_FALLBACK' | translate) }}</p>
           </div>
         </a>
       }

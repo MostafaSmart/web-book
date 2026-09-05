@@ -1,15 +1,24 @@
 import { inject, Injectable } from '@angular/core';
-import { doc, getDoc } from 'firebase/firestore';
-import { FIREBASE_FIRESTORE } from '../../core/tokens/firebase.tokens';
+import { StoreApiClient } from '../../core/api/store-api.client';
+import { ContactInfo } from '../../shared/models/contact-info.model';
 import { StoreSettings } from '../../shared/models/store-settings.model';
 
-const FALLBACK_SETTINGS: StoreSettings = {
-  checkQuantity: true
+const FALLBACK_CONTACTS: ContactInfo = {
+  storeName: 'Novara Book Store',
+  about: {
+    ar: 'متجر كتب يمني',
+    en: 'Yemeni bookstore'
+  },
+  facebook: '',
+  instagram: '',
+  phone: '',
+  website: '',
+  whatsapp: ''
 };
 
 @Injectable({ providedIn: 'root' })
 export class StoreSettingsRepository {
-  private readonly firestore = inject(FIREBASE_FIRESTORE);
+  private readonly api = inject(StoreApiClient);
   private cachedSettings: StoreSettings | null = null;
   private settingsRequest: Promise<StoreSettings> | null = null;
 
@@ -23,30 +32,44 @@ export class StoreSettingsRepository {
     }
 
     this.settingsRequest = this.loadSettings();
-    const settings = await this.settingsRequest;
-    this.cachedSettings = settings;
+    this.cachedSettings = await this.settingsRequest;
     this.settingsRequest = null;
-    return settings;
+    return this.cachedSettings;
   }
 
-  async shouldCheckQuantity(): Promise<boolean> {
-    const settings = await this.getSettings();
-    return settings.checkQuantity;
+  async getContactInfo(): Promise<ContactInfo> {
+    try {
+      const settings = await this.getSettings();
+      return {
+        storeName: settings.storeName,
+        about: {
+          ar: settings.aboutAr,
+          en: settings.aboutEn
+        },
+        facebook: settings.facebookUrl,
+        instagram: settings.instagramUrl,
+        phone: settings.phone,
+        website: settings.websiteUrl,
+        whatsapp: settings.whatsappUrl
+      };
+    } catch {
+      return FALLBACK_CONTACTS;
+    }
   }
 
   private async loadSettings(): Promise<StoreSettings> {
-    try {
-      const snapshot = await getDoc(doc(this.firestore, 'admin', 'settings'));
+    const { data } = await this.api.get<Record<string, unknown>>('/api/store/settings');
 
-      if (!snapshot.exists()) {
-        return FALLBACK_SETTINGS;
-      }
-
-      return {
-        checkQuantity: snapshot.data()['checkQuantity'] !== false
-      };
-    } catch {
-      return FALLBACK_SETTINGS;
-    }
+    return {
+      storeName: String(data['storeName'] ?? ''),
+      aboutAr: String(data['aboutAr'] ?? ''),
+      aboutEn: String(data['aboutEn'] ?? ''),
+      phone: String(data['phone'] ?? ''),
+      facebookUrl: String(data['facebookUrl'] ?? ''),
+      instagramUrl: String(data['instagramUrl'] ?? ''),
+      websiteUrl: String(data['websiteUrl'] ?? ''),
+      whatsappUrl: String(data['whatsappUrl'] ?? ''),
+      updatedAt: typeof data['updatedAt'] === 'string' ? data['updatedAt'] : null
+    };
   }
 }

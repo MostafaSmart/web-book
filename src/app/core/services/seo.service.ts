@@ -89,7 +89,7 @@ export class SeoService {
   buildBookStructuredData(
     language: AppLanguage,
     book: {
-      id: string;
+      id: number | string;
       title: string;
       description: string;
       authorName: string;
@@ -136,10 +136,10 @@ export class SeoService {
   buildAuthorStructuredData(
     language: AppLanguage,
     author: {
-      id: string;
+      id: number | string;
       name: string;
-      about: string;
-      image: string;
+      bio: string;
+      photoUrl: string;
     }
   ) {
     return {
@@ -149,8 +149,8 @@ export class SeoService {
       url: this.buildAbsoluteUrl(`/authors/${author.id}`),
       inLanguage: language,
       name: author.name,
-      description: this.truncateDescription(author.about || author.name, 220),
-      image: author.image || DEFAULT_OG_IMAGE
+      description: this.truncateDescription(author.bio || author.name, 220),
+      image: author.photoUrl || DEFAULT_OG_IMAGE
     };
   }
 

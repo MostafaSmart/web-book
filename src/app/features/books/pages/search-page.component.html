@@ -113,8 +113,8 @@
                   <div class="author-suggestions-card">
                     @for (author of filteredAuthorSuggestions(); track trackAuthor($index, author)) {
                       <button type="button" class="author-suggestion-item" (click)="chooseAuthor(author)">
-                        @if (author.image) {
-                          <img [src]="author.image" [alt]="author.name" />
+                        @if (author.photoUrl) {
+                          <img [src]="author.photoUrl" [alt]="author.name" />
                         } @else {
                           <span class="author-suggestion-item__placeholder">
                             {{ author.name.charAt(0) }}
@@ -122,8 +122,8 @@
                         }
                         <span>
                           <strong>{{ author.name }}</strong>
-                          @if (author.about) {
-                            <small>{{ author.about }}</small>
+                          @if (author.bio) {
+                            <small>{{ author.bio }}</small>
                           }
                         </span>
                       </button>

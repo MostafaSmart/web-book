@@ -1,18 +1,18 @@
 <section class="container account-page">
   <div class="account-grid">
     <aside class="account-summary section-reveal">
-      @if (authFacade.firebaseUser()?.photoURL; as photoUrl) {
-        <img [src]="photoUrl" [alt]="authFacade.appUser()?.fullName || authFacade.firebaseUser()?.displayName || 'User'" />
+      @if (user()?.photoUrl; as photoUrl) {
+        <img [src]="photoUrl" [alt]="user()?.fullName || user()?.displayName || 'User'" />
       } @else {
         <div class="account-summary__avatar">
-          {{ authFacade.appUser()?.fullName?.charAt(0) || authFacade.firebaseUser()?.displayName?.charAt(0) || 'U' }}
+          {{ user()?.fullName?.charAt(0) || user()?.displayName?.charAt(0) || 'U' }}
         </div>
       }
 
       <div>
         <span class="eyebrow">{{ 'ACCOUNT.PROFILE_EYEBROW' | translate }}</span>
-        <h1>{{ authFacade.appUser()?.fullName || authFacade.firebaseUser()?.displayName }}</h1>
-        <p>{{ authFacade.firebaseUser()?.email }}</p>
+        <h1>{{ user()?.fullName || user()?.displayName }}</h1>
+        <p>{{ user()?.email }}</p>
       </div>
     </aside>
 
@@ -22,41 +22,22 @@
         <h2>{{ 'ACCOUNT.DETAILS_TITLE' | translate }}</h2>
       </div>
 
-      <form [formGroup]="form" (ngSubmit)="save()">
+      <div class="account-readonly">
         <label class="field">
           <span>{{ 'ACCOUNT.EMAIL' | translate }}</span>
-          <input type="email" [value]="authFacade.firebaseUser()?.email || ''" readonly />
+          <input type="email" [value]="user()?.email || ''" readonly />
         </label>
 
         <label class="field">
           <span>{{ 'ACCOUNT.FULL_NAME' | translate }}</span>
-          <input type="text" formControlName="fullName" />
+          <input type="text" [value]="user()?.fullName || ''" readonly />
         </label>
 
         <label class="field">
           <span>{{ 'ACCOUNT.PHONE' | translate }}</span>
-          <input type="tel" formControlName="phone" />
+          <input type="tel" [value]="user()?.phone || ''" readonly />
         </label>
-
-        @if (saveMessage()) {
-          <p class="feedback feedback--success feedback-pop">{{ saveMessage() }}</p>
-        }
-
-        @if (errorMessage()) {
-          <p class="feedback feedback--error feedback-pop">{{ errorMessage() }}</p>
-        }
-
-        <button type="submit" class="submit-button button-loading" [class.is-loading]="saving()" [disabled]="saving()">
-          <span class="button-loading__content">
-            @if (saving()) {
-              <span class="button-loading__spinner"></span>
-              {{ 'ACCOUNT.SAVING' | translate }}
-            } @else {
-              {{ 'ACCOUNT.SAVE' | translate }}
-            }
-          </span>
-        </button>
-      </form>
+      </div>
     </div>
   </div>
 </section>

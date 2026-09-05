@@ -14,8 +14,8 @@
   } @else if (author(); as item) {
     <div class="author-hero section-reveal">
       <div class="author-hero__media">
-        @if (item.image) {
-          <img [src]="item.image" [alt]="item.name" />
+        @if (item.photoUrl) {
+          <img [src]="item.photoUrl" [alt]="item.name" />
         } @else {
           <div class="author-hero__placeholder">
             <span>{{ authorInitial() }}</span>
@@ -26,7 +26,7 @@
       <div class="author-hero__content">
         <span class="eyebrow">{{ 'AUTHORS.DETAIL.EYEBROW' | translate }}</span>
         <h1>{{ item.name }}</h1>
-        <p>{{ item.about || ('AUTHORS.DETAIL.COPY_FALLBACK' | translate) }}</p>
+        <p>{{ item.bio || ('AUTHORS.DETAIL.COPY_FALLBACK' | translate) }}</p>
       </div>
 
       <a routerLink="/books/recent" class="btn btn--ghost author-hero__back">

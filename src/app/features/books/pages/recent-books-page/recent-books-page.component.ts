@@ -1,7 +1,6 @@
 import { Component, effect, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { QueryDocumentSnapshot, DocumentData } from 'firebase/firestore';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { hasDisplayPrice } from '../../../../core/utils/display-price';
@@ -13,7 +12,7 @@ import { BookCardComponent } from '../../../../shared/components/items/book-card
   selector: 'app-recent-books-page',
   imports: [TranslatePipe, BookCardComponent],
   templateUrl: './recent-books-page.component.html',
-  styleUrl: './recent-books-page.component.css',
+  styleUrl: './recent-books-page.component.css'
 })
 export class RecentBooksPageComponent {
   private readonly booksRepository = inject(BooksRepository);
@@ -23,7 +22,7 @@ export class RecentBooksPageComponent {
   readonly books = signal<BookListItem[]>([]);
   readonly loading = signal(true);
   readonly loadingMore = signal(false);
-  readonly nextCursor = signal<QueryDocumentSnapshot<DocumentData> | null>(null);
+  readonly page = signal(1);
   readonly hasMore = signal(false);
 
   constructor() {
@@ -39,7 +38,7 @@ export class RecentBooksPageComponent {
           ? 'تصفح أحدث الكتب المضافة إلى متجر نوفارا بوك واكتشف الإصدارات الجديدة والروايات والعناوين المميزة.'
           : 'Browse the latest books added to Novara Book Store and discover fresh arrivals, standout novels, and new reading picks.',
         canonicalPath: '/books/recent',
-        language,
+        language
       });
     });
 
@@ -51,13 +50,15 @@ export class RecentBooksPageComponent {
       this.loadingMore.set(true);
     } else {
       this.loading.set(true);
+      this.page.set(1);
     }
 
     try {
-      const page = await this.booksRepository.getRecentBooks(loadMore ? this.nextCursor() : null);
-      this.books.set(loadMore ? [...this.books(), ...page.items] : page.items);
-      this.nextCursor.set(page.nextCursor);
-      this.hasMore.set(page.hasMore);
+      const nextPage = loadMore ? this.page() + 1 : 1;
+      const result = await this.booksRepository.getRecentBooks(nextPage);
+      this.books.set(loadMore ? [...this.books(), ...result.items] : result.items);
+      this.page.set(result.page);
+      this.hasMore.set(result.hasMore);
     } finally {
       this.loading.set(false);
       this.loadingMore.set(false);

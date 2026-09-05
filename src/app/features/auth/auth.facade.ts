@@ -1,14 +1,10 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
-import {
-  GoogleAuthProvider,
-  User,
-  onAuthStateChanged,
-  signInWithPopup,
-  signOut
-} from 'firebase/auth';
+import { GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
 import { FIREBASE_AUTH } from '../../core/tokens/firebase.tokens';
-import { UsersRepository } from '../../data-access/repositories/users.repository';
+import { TokenStorageService } from '../../core/auth/token-storage.service';
+import { AuthApiRepository } from '../../data-access/repositories/auth-api.repository';
+import { FavoritesRepository } from '../../data-access/repositories/favorites.repository';
 import { AppUser } from '../../shared/models/app-user.model';
 import { UserProfileFormValue } from '../../shared/models/user-profile-form-value.model';
 
@@ -17,41 +13,23 @@ type AuthDestination = 'home' | 'complete-profile';
 @Injectable({ providedIn: 'root' })
 export class AuthFacade {
   private readonly auth = inject(FIREBASE_AUTH);
-  private readonly usersRepository = inject(UsersRepository);
+  private readonly authApi = inject(AuthApiRepository);
+  private readonly favoritesRepository = inject(FavoritesRepository);
+  private readonly tokenStorage = inject(TokenStorageService);
   private readonly router = inject(Router);
   private readonly initializationPromise: Promise<void>;
-  private resolveInitialization!: () => void;
 
-  readonly firebaseUser = signal<User | null>(null);
   readonly appUser = signal<AppUser | null>(null);
+  readonly favoriteIds = signal<number[]>([]);
+  readonly hasRegistrationToken = signal(false);
   readonly initialized = signal(false);
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly isLoggedIn = computed(() => !!this.firebaseUser());
+  readonly isLoggedIn = computed(() => !!this.tokenStorage.getUserToken() && !!this.appUser());
   readonly isProfileComplete = computed(() => !!this.appUser()?.profileComplete);
-  readonly favoriteIds = computed(() => this.appUser()?.favorite ?? []);
 
   constructor() {
-    this.initializationPromise = new Promise<void>((resolve) => {
-      this.resolveInitialization = resolve;
-    });
-
-    onAuthStateChanged(this.auth, async (user) => {
-      this.firebaseUser.set(user);
-      this.errorMessage.set(null);
-
-      if (user) {
-        const profile = await this.usersRepository.getByUid(user.uid);
-        this.appUser.set(profile);
-      } else {
-        this.appUser.set(null);
-      }
-
-      if (!this.initialized()) {
-        this.initialized.set(true);
-        this.resolveInitialization();
-      }
-    });
+    this.initializationPromise = this.restoreSession();
   }
 
   waitUntilInitialized() {
@@ -66,11 +44,28 @@ export class AuthFacade {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
       const result = await signInWithPopup(this.auth, provider);
-      const profile = await this.usersRepository.getByUid(result.user.uid);
-      this.firebaseUser.set(result.user);
-      this.appUser.set(profile);
+      const googleToken = await result.user.getIdToken();
+      await signOut(this.auth);
 
-      return profile?.profileComplete ? 'home' : 'complete-profile';
+      const authResult = await this.authApi.loginWithGoogle(googleToken);
+
+      if (authResult.profileComplete && authResult.token) {
+        this.persistAuthenticatedSession(authResult.token, authResult.user);
+        await this.refreshFavoriteIds();
+        return 'home';
+      }
+
+      if (authResult.registrationToken) {
+        this.tokenStorage.clearUserToken();
+        this.tokenStorage.clearUser();
+        this.tokenStorage.setRegistrationToken(authResult.registrationToken);
+        this.appUser.set(authResult.user);
+        this.favoriteIds.set([]);
+        this.hasRegistrationToken.set(true);
+        return 'complete-profile';
+      }
+
+      throw new Error('unexpected-auth-response');
     } catch {
       this.errorMessage.set('AUTH.LOGIN_ERRORS.GOOGLE_CANCELLED');
       throw new Error('google-login-cancelled');
@@ -80,8 +75,9 @@ export class AuthFacade {
   }
 
   async completeProfile(formValue: UserProfileFormValue) {
-    const authUser = this.firebaseUser();
-    if (!authUser) {
+    const registrationToken = this.tokenStorage.getRegistrationToken();
+
+    if (!registrationToken) {
       await this.router.navigate(['/auth/login']);
       return;
     }
@@ -90,9 +86,20 @@ export class AuthFacade {
     this.errorMessage.set(null);
 
     try {
-      await this.usersRepository.saveProfile(authUser, formValue, this.appUser());
-      const freshProfile = await this.usersRepository.getByUid(authUser.uid);
-      this.appUser.set(freshProfile);
+      const authResult = await this.authApi.completeProfile(
+        registrationToken,
+        formValue.fullName,
+        formValue.phone
+      );
+
+      if (!authResult.token || !authResult.user) {
+        throw new Error('complete-profile-failed');
+      }
+
+      this.tokenStorage.clearRegistrationToken();
+      this.hasRegistrationToken.set(false);
+      this.persistAuthenticatedSession(authResult.token, authResult.user);
+      await this.refreshFavoriteIds();
       await this.router.navigate(['/']);
     } catch {
       this.errorMessage.set('AUTH.COMPLETE_PROFILE.ERROR');
@@ -101,51 +108,83 @@ export class AuthFacade {
     }
   }
 
-  async toggleFavorite(bookId: string) {
-    const authUser = this.firebaseUser();
-    const profile = this.appUser();
-
-    if (!authUser || !profile) {
+  async toggleFavorite(bookId: number) {
+    if (!this.isLoggedIn()) {
       throw new Error('user-not-logged-in');
     }
 
-    const isFavorite = profile.favorite.includes(bookId);
-    await this.usersRepository.toggleFavorite(authUser.uid, bookId, isFavorite);
-    this.appUser.set({
-      ...profile,
-      favorite: isFavorite
-        ? profile.favorite.filter((item) => item !== bookId)
-        : [...profile.favorite, bookId],
-      updatedAt: new Date()
-    });
-  }
+    const result = await this.favoritesRepository.toggleFavorite(bookId);
+    const current = this.favoriteIds();
 
-  async updateAccount(formValue: UserProfileFormValue) {
-    const authUser = this.firebaseUser();
-    const profile = this.appUser();
-
-    if (!authUser || !profile) {
-      throw new Error('user-not-logged-in');
-    }
-
-    this.loading.set(true);
-    this.errorMessage.set(null);
-
-    try {
-      await this.usersRepository.updateProfile(authUser.uid, formValue);
-      this.appUser.set({
-        ...profile,
-        fullName: formValue.fullName,
-        phone: formValue.phone,
-        updatedAt: new Date()
-      });
-    } finally {
-      this.loading.set(false);
-    }
+    this.favoriteIds.set(
+      result.favorited
+        ? current.includes(bookId)
+          ? current
+          : [...current, bookId]
+        : current.filter((id) => id !== bookId)
+    );
   }
 
   async logout() {
-    await signOut(this.auth);
+    this.tokenStorage.clearSession();
+    this.appUser.set(null);
+    this.favoriteIds.set([]);
+    this.hasRegistrationToken.set(false);
+    this.errorMessage.set(null);
+
+    try {
+      await signOut(this.auth);
+    } catch {
+      // Ignore Firebase sign-out errors when already signed out.
+    }
+
     await this.router.navigate(['/']);
+  }
+
+  private persistAuthenticatedSession(token: string, user: AppUser | null) {
+    this.tokenStorage.setUserToken(token);
+
+    if (user) {
+      this.tokenStorage.setUser(user);
+      this.appUser.set(user);
+    }
+  }
+
+  private async restoreSession() {
+    try {
+      const token = this.tokenStorage.getUserToken();
+      const user = this.tokenStorage.getUser();
+      const registrationToken = this.tokenStorage.getRegistrationToken();
+
+      this.hasRegistrationToken.set(!!registrationToken);
+
+      if (token && user?.profileComplete) {
+        this.appUser.set(user);
+        await this.refreshFavoriteIds();
+      } else if (registrationToken) {
+        this.appUser.set(user);
+        this.favoriteIds.set([]);
+      } else {
+        this.tokenStorage.clearSession();
+        this.appUser.set(null);
+        this.favoriteIds.set([]);
+      }
+    } finally {
+      this.initialized.set(true);
+    }
+  }
+
+  private async refreshFavoriteIds() {
+    if (!this.tokenStorage.getUserToken()) {
+      this.favoriteIds.set([]);
+      return;
+    }
+
+    try {
+      const favorites = await this.favoritesRepository.listFavorites();
+      this.favoriteIds.set(favorites.map((book) => book.id));
+    } catch {
+      this.favoriteIds.set([]);
+    }
   }
 }

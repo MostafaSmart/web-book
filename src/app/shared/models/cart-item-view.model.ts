@@ -1,5 +1,5 @@
 export interface CartItemView {
-  id: string;
+  id: number;
   title: string;
   authorName: string;
   coverImage: string;

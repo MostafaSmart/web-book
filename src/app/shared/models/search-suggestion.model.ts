@@ -1,7 +1,7 @@
 export interface SearchSuggestion {
-  id: string;
+  id: number;
   title: string;
-  authorId: string;
+  authorId: number;
   authorName: string;
   coverImage: string;
 }
