@@ -34,17 +34,21 @@ export class BookDetailsPageComponent {
   readonly cartMessage = signal<string | null>(null);
   readonly cartError = signal<string | null>(null);
   readonly hasDisplayPrice = hasDisplayPrice;
-  readonly isFavorite = computed(() => {
-    const book = this.book();
-    return book ? this.authFacade.favoriteIds().includes(book.id) : false;
-  });
+  activeImageIndex = signal<number>(0);
   readonly gallery = computed(() => {
     const book = this.book();
     if (!book) {
       return [];
     }
 
-    return [book.coverImage, ...book.images.filter((image) => image !== book.coverImage)];
+    const imagesList = book.images.map(value => value.url);
+
+    console.log(imagesList);
+    console.log("book.imagesbook.images");
+
+    console.log(book.images);
+
+    return [book.coverImage, ...imagesList];
   });
 
   constructor() {
@@ -110,6 +114,23 @@ export class BookDetailsPageComponent {
     void this.loadBook();
   }
 
+  setActiveImage(index: number) {
+    this.activeImageIndex.set(index);
+  }
+
+  nextImage() {
+    const total = this.gallery().length;
+    if (total > 0) {
+      this.activeImageIndex.update(idx => (idx + 1) % total);
+    }
+  }
+
+  prevImage() {
+    const total = this.gallery().length;
+    if (total > 0) {
+      this.activeImageIndex.update(idx => (idx - 1 + total) % total);
+    }
+  }
   async loadBook() {
     this.loading.set(true);
     const bookId = Number(this.route.snapshot.paramMap.get('id'));
@@ -141,7 +162,17 @@ export class BookDetailsPageComponent {
     this.favoriteLoading.set(true);
 
     try {
-      await this.authFacade.toggleFavorite(book.id);
+      await this.booksRepository.addFavorite(book.id);
+      this.book.update((current) => {
+        if (!current) {
+          return current;
+        }
+
+        return {
+          ...current,
+          isFavorite: current.isFavorite === 1 ? 0 : 1
+        };
+      });
     } finally {
       this.favoriteLoading.set(false);
     }

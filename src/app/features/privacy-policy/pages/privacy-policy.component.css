@@ -1,0 +1,61 @@
+.page-header {
+  padding-block: 5rem 2rem;
+  background: radial-gradient(circle at top right, rgba(7, 115, 152, 0.12), transparent 40%);
+  border-bottom: 1px solid var(--border);
+}
+
+.page-header h1 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  margin-top: 0.5rem;
+}
+
+.page-header__subtext {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.article-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-soft);
+  padding: 2.5rem;
+  max-width: 52rem;
+  margin-inline: auto;
+}
+
+.article-section {
+  margin-bottom: 2rem;
+}
+
+.article-section:last-child {
+  margin-bottom: 0;
+}
+
+.article-section h2 {
+  font-size: 1.35rem;
+  margin-bottom: 0.75rem;
+  color: var(--brand);
+}
+
+.article-section p {
+  color: var(--muted);
+  line-height: 1.7;
+  margin: 0 0 1rem;
+}
+
+.article-list {
+  padding-inline-start: 1.25rem;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.article-list li {
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 768px) {
+  .article-card {
+    padding: 1.5rem;
+  }
+}

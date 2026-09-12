@@ -321,5 +321,32 @@
       "DETAILS": "Go to order details",
       "HOME": "Back to home"
     }
+  },
+  "PRIVACY": {
+    "EYEBROW": "Privacy & Security",
+    "TITLE": "Privacy Policy",
+    "LAST_UPDATED": "Novara Book Store App",
+    "INTRO": "The privacy policy is one of the highest priorities for Novara Book Store, and we believe in the importance of protecting the privacy and confidentiality of our customers' information. This policy explains how information and data are collected and used, as well as the procedures we follow to ensure the protection of your privacy. This policy applies to your use of the Novara Book Store application.",
+    "SECTION1_TITLE": "First: Personal Information Obtained by the Application",
+    "SECTION1_TEXT": "We may collect certain personal information from the user, such as:",
+    "SECTION1_ITEM1": "Name.",
+    "SECTION1_ITEM2": "Email address.",
+    "SECTION1_ITEM3": "Phone number.",
+    "SECTION1_SHIPPING": "When you order products from the Novara Book Store application, we may need to share some of your data with the shipping or delivery company for the purpose of delivering your order.",
+    "SECTION1_CONTACT": "We may contact you via phone number or email to inform you of any updates regarding the status of your order.",
+    "SECTION1_USAGE": "We use the information you provide to assist you in managing your account, including executing orders, replacing or returning products, and ensuring the completion of your financial transactions.",
+    "SECTION1_ANALYTICS": "We also use this information for statistical purposes, such as analyzing the number of app users, improving service quality, and preparing store sales reports.",
+    "SECTION2_TITLE": "Second: Your Consent to the Policy",
+    "SECTION2_TEXT": "We ensure to inform you of all the details contained in this policy so that you are fully aware of how your data is handled. Your use of the application constitutes agreement to what is stated herein.",
+    "SECTION3_TITLE": "Third: Does Novara Book Store Share This Information?",
+    "SECTION3_TEXT1": "Novara Book Store strives to retain user information in a way that preserves their privacy, with the aim of improving service quality and facilitating the purchasing process and customer communication.",
+    "SECTION3_TEXT2": "The store follows the principle of not making this information available except to authorized persons managing the store or entities necessary for processing the order, such as shipping companies. User data will not be sold, published, or shared with any third party unless required by laws and regulations or after obtaining user consent.",
+    "SECTION4_TITLE": "Fourth: Third Parties",
+    "SECTION4_TEXT": "Some services may require sharing limited data with third parties, such as shipping and delivery companies or electronic payment service providers, to the extent necessary to complete the purchase and provide the requested service.",
+    "SECTION5_TITLE": "Amendments to the Privacy Policy",
+    "SECTION5_TEXT1": "The privacy policy may be amended from time to time in accordance with legal or technical developments. Therefore, it is recommended to review it periodically for any updates.",
+    "SECTION5_TEXT2": "Your continued use of the Novara Book Store application after any amendments are published constitutes your acceptance of the privacy policy in its updated form.",
+    "SECTION6_TITLE": "User Acknowledgment",
+    "SECTION6_TEXT": "I voluntarily and explicitly agree to the collection, use, sharing, and retention of my personal data in accordance with the manner described in this privacy policy, to serve and improve the services of Novara Book Store."
   }
 }

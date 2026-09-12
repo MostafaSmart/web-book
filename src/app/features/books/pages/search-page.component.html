@@ -210,6 +210,22 @@
             </a>
           }
         </div>
+
+        @if (hasMore()) {
+          <button
+            type="button"
+            class="load-more"
+            (click)="loadMoreResults()"
+            [disabled]="loadingMore()"
+          >
+            @if (loadingMore()) {
+              <span class="ui-spinner"></span>
+              <span>{{ 'COMMON.LOADING' | translate }}</span>
+            } @else {
+              {{ 'BOOKS.RECENT.LOAD_MORE' | translate }}
+            }
+          </button>
+        }
       }
     </div>
   </div>

@@ -12,6 +12,7 @@ export interface BookListItem {
   price: number;
   rating: number;
   ratingCount: number;
+  isFavorite: number;
   quantity: number;
   status: string;
   tags: BookTag[];

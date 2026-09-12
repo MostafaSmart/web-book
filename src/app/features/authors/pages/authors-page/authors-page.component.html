@@ -68,7 +68,7 @@
     </div>
   } @else {
     <div class="authors-grid stagger-grid">
-      @for (author of displayedAuthors(); track trackAuthor($index, author)) {
+      @for (author of authors(); track trackAuthor($index, author)) {
         <a class="author-card" [routerLink]="['/authors', author.id]">
           <div class="author-card__media">
             @if (author.photoUrl) {
@@ -87,5 +87,21 @@
         </a>
       }
     </div>
+
+    @if (hasMore()) {
+      <button
+        type="button"
+        class="load-more"
+        (click)="loadMoreAuthors()"
+        [disabled]="loadingMore()"
+      >
+        @if (loadingMore()) {
+          <span class="ui-spinner"></span>
+          <span>{{ 'COMMON.LOADING' | translate }}</span>
+        } @else {
+          {{ 'BOOKS.RECENT.LOAD_MORE' | translate }}
+        }
+      </button>
+    }
   }
 </section>

@@ -13,7 +13,7 @@ import { toPagedResult } from '../mappers/paged-result.mapper';
 export class AuthorsRepository {
   private readonly api = inject(StoreApiClient);
 
-  async getAuthors(query = '', page = 1, limit = 20): Promise<PagedResult<Author>> {
+  async getAuthors(query = '', page = 1, limit = 10): Promise<PagedResult<Author>> {
     const { data, meta } = await this.api.get<unknown[]>('/api/store/authors', {
       params: { q: query, page, limit }
     });
@@ -36,7 +36,7 @@ export class AuthorsRepository {
   async getBooksByAuthor(
     authorId: number,
     page = 1,
-    limit = 20,
+    limit = 10,
     sort: BookSortOption = 'newest'
   ): Promise<PagedResult<BookListItem>> {
     const { data, meta } = await this.api.get<unknown[]>(`/api/store/authors/${authorId}/books`, {
@@ -49,7 +49,7 @@ export class AuthorsRepository {
     return toPagedResult(mapBookListItems(data), meta);
   }
 
-  async searchAuthors(term: string, limit = 40): Promise<Author[]> {
+  async searchAuthors(term: string, limit = 10): Promise<Author[]> {
     const query = term.trim().replace(/\s+/g, ' ');
 
     if (query.length < 2) {

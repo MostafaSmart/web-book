@@ -1,5 +1,34 @@
-import { Book, BookTag } from '../../shared/models/book.model';
+import { Book, BookTag, ImageItem } from '../../shared/models/book.model';
 import { BookListItem } from '../../shared/models/book-list-item.model';
+
+
+function mapImages(value: unknown): ImageItem[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value
+    .map((item) => {
+      if (!item || typeof item !== 'object') {
+        return null;
+      }
+
+      const raw = item as Record<string, unknown>;
+      const id = Number(raw['id']);
+
+      if (!Number.isFinite(id)) {
+        return null;
+      }
+
+      return {
+        id,
+        url: String(raw['url'] ?? ''),
+        sortOrder: raw['sortOrder'],
+      };
+    })
+    .filter((item): item is ImageItem => Boolean(item));
+}
+
 
 function mapTags(value: unknown): BookTag[] {
   if (!Array.isArray(value)) {
@@ -59,9 +88,10 @@ export function mapBook(value: unknown): Book | null {
     quantity: Number(raw['quantity'] ?? 0) || 0,
     status: String(raw['status'] ?? ''),
     rating: Number(raw['rating'] ?? 0) || 0,
+    isFavorite: Number(raw['isFavorite'] ?? 0) || 0,
     ratingCount: Number(raw['ratingCount'] ?? 0) || 0,
     coverImage: String(raw['coverImage'] ?? ''),
-    images: Array.isArray(raw['images']) ? raw['images'].map(String) : [],
+    images: mapImages(raw['images']),
     tags: mapTags(raw['tags']),
     createdAt: typeof raw['createdAt'] === 'string' ? raw['createdAt'] : null,
     updatedAt: typeof raw['updatedAt'] === 'string' ? raw['updatedAt'] : null
@@ -90,6 +120,7 @@ export function mapBookListItem(value: unknown): BookListItem | null {
     quantity: book.quantity,
     status: book.status,
     tags: book.tags,
+    isFavorite: book.isFavorite,
     createdAt: book.createdAt
   };
 }

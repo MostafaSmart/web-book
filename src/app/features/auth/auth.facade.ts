@@ -20,7 +20,6 @@ export class AuthFacade {
   private readonly initializationPromise: Promise<void>;
 
   readonly appUser = signal<AppUser | null>(null);
-  readonly favoriteIds = signal<number[]>([]);
   readonly hasRegistrationToken = signal(false);
   readonly initialized = signal(false);
   readonly loading = signal(false);
@@ -44,14 +43,20 @@ export class AuthFacade {
       const provider = new GoogleAuthProvider();
       provider.setCustomParameters({ prompt: 'select_account' });
       const result = await signInWithPopup(this.auth, provider);
-      const googleToken = await result.user.getIdToken();
+      const credential = GoogleAuthProvider.credentialFromResult(result);
+
+// 2. استخراج Google ID Token الأصلي وليس Firebase ID Token
+      const googleIdToken = credential?.idToken;
+
+      if (!googleIdToken) {
+        throw new Error('Could not retrieve Google ID Token');
+      }
       await signOut(this.auth);
 
-      const authResult = await this.authApi.loginWithGoogle(googleToken);
+      const authResult = await this.authApi.loginWithGoogle(googleIdToken);
 
       if (authResult.profileComplete && authResult.token) {
         this.persistAuthenticatedSession(authResult.token, authResult.user);
-        await this.refreshFavoriteIds();
         return 'home';
       }
 
@@ -60,7 +65,6 @@ export class AuthFacade {
         this.tokenStorage.clearUser();
         this.tokenStorage.setRegistrationToken(authResult.registrationToken);
         this.appUser.set(authResult.user);
-        this.favoriteIds.set([]);
         this.hasRegistrationToken.set(true);
         return 'complete-profile';
       }
@@ -99,7 +103,6 @@ export class AuthFacade {
       this.tokenStorage.clearRegistrationToken();
       this.hasRegistrationToken.set(false);
       this.persistAuthenticatedSession(authResult.token, authResult.user);
-      await this.refreshFavoriteIds();
       await this.router.navigate(['/']);
     } catch {
       this.errorMessage.set('AUTH.COMPLETE_PROFILE.ERROR');
@@ -108,27 +111,10 @@ export class AuthFacade {
     }
   }
 
-  async toggleFavorite(bookId: number) {
-    if (!this.isLoggedIn()) {
-      throw new Error('user-not-logged-in');
-    }
-
-    const result = await this.favoritesRepository.toggleFavorite(bookId);
-    const current = this.favoriteIds();
-
-    this.favoriteIds.set(
-      result.favorited
-        ? current.includes(bookId)
-          ? current
-          : [...current, bookId]
-        : current.filter((id) => id !== bookId)
-    );
-  }
 
   async logout() {
     this.tokenStorage.clearSession();
     this.appUser.set(null);
-    this.favoriteIds.set([]);
     this.hasRegistrationToken.set(false);
     this.errorMessage.set(null);
 
@@ -160,31 +146,16 @@ export class AuthFacade {
 
       if (token && user?.profileComplete) {
         this.appUser.set(user);
-        await this.refreshFavoriteIds();
       } else if (registrationToken) {
         this.appUser.set(user);
-        this.favoriteIds.set([]);
       } else {
         this.tokenStorage.clearSession();
         this.appUser.set(null);
-        this.favoriteIds.set([]);
       }
     } finally {
       this.initialized.set(true);
     }
   }
 
-  private async refreshFavoriteIds() {
-    if (!this.tokenStorage.getUserToken()) {
-      this.favoriteIds.set([]);
-      return;
-    }
 
-    try {
-      const favorites = await this.favoritesRepository.listFavorites();
-      this.favoriteIds.set(favorites.map((book) => book.id));
-    } catch {
-      this.favoriteIds.set([]);
-    }
-  }
 }

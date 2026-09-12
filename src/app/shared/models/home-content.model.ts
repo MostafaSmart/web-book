@@ -1,29 +1,22 @@
-import { BookListItem } from './book-list-item.model';
+import { Category } from './category.model';
 
 export interface BannerItem {
   id: number;
   image: string;
   order: number;
   text: string;
+  textEn: string;
 }
 
-export interface HomeCategoryBlock {
+export interface HomeFeature {
   id: number;
-  name: string;
-  description: string;
-  imageUrl: string;
-  homeOrder: number;
+  textAr: string;
+  textEn: string;
   sortOrder: number;
-  active: boolean;
-  books: BookListItem[];
 }
 
 export interface HomeContent {
   banners: BannerItem[];
-  latestBooks: BookListItem[];
-  homeCategories: HomeCategoryBlock[];
-  features: {
-    ar: string[];
-    en: string[];
-  };
+  homeCategories: Category[];
+  features: HomeFeature[];
 }

@@ -10,20 +10,20 @@
     <p>{{ 'BOOKS.RECENT.EMPTY' | translate }}</p>
   } @else {
     <div class="books-grid stagger-grid">
-
-        @for (book of books(); track book.id) {
-          <app-book-card
-            [book]="book"
-          />
-        }
-
+      @for (book of books(); track book.id) {
+        <app-book-card [book]="book" />
+      }
     </div>
 
     @if (hasMore()) {
-      \<button type="button" class="load-more" (click)="loadBooks(true)" [disabled]="loadingMore()">
-        {{ 'BOOKS.RECENT.LOAD\_MORE' | translate }}
-        \</button>
+      <button type="button" class="load-more" (click)="loadBooks(true)" [disabled]="loadingMore()">
+        @if (loadingMore()) {
+          <span class="ui-spinner"></span>
+          <span>{{ 'COMMON.LOADING' | translate }}</span>
+        } @else {
+          {{ 'BOOKS.RECENT.LOAD_MORE' | translate }}
+        }
+      </button>
     }
-
   }
 </section>

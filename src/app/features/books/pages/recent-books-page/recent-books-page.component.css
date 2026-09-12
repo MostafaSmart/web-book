@@ -55,6 +55,10 @@
 }
 
 .load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
   margin-top: 1.5rem;
   border: 0;
   background: var(--brand);
@@ -62,6 +66,11 @@
   border-radius: var(--radius-pill);
   padding: 0.9rem 1.3rem;
   cursor: pointer;
+}
+
+.load-more:disabled {
+  opacity: 0.75;
+  cursor: wait;
 }
 
 @media (max-width: 640px) {

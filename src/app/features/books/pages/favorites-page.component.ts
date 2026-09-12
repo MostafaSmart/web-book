@@ -8,6 +8,7 @@ import { FavoritesRepository } from '../../../data-access/repositories/favorites
 import { BookListItem } from '../../../shared/models/book-list-item.model';
 import { AuthFacade } from '../../auth/auth.facade';
 import { BookCardComponent } from '../../../shared/components/items/book-card/book-card.component';
+import { canLoadMorePages, MAX_LIST_PAGES } from '../../../core/constants/pagination';
 
 @Component({
   selector: 'app-favorites-page',
@@ -25,6 +26,9 @@ export class FavoritesPageComponent {
   readonly books = signal<BookListItem[]>([]);
   readonly loading = signal(true);
   readonly updatingBookId = signal<number | null>(null);
+  readonly loadingMore = signal(false);
+  readonly page = signal(1);
+  readonly hasMore = signal(false);
 
   constructor() {
     effect(() => {
@@ -48,20 +52,35 @@ export class FavoritesPageComponent {
     this.updatingBookId.set(bookId);
 
     try {
-      await this.authFacade.toggleFavorite(bookId);
+      await this.favoritesRepository.addFavorite(bookId);
       this.books.update((items) => items.filter((item) => item.id !== bookId));
     } finally {
       this.updatingBookId.set(null);
     }
   }
 
-  private async loadFavorites() {
-    this.loading.set(true);
+  async loadFavorites(loadMore = false) {
+    const nextPage = loadMore ? this.page() + 1 : 1;
+
+    if (loadMore && nextPage > MAX_LIST_PAGES) {
+      return;
+    }
+
+    if (loadMore) {
+      this.loadingMore.set(true);
+    } else {
+      this.loading.set(true);
+      this.page.set(1);
+    }
 
     try {
-      this.books.set(await this.favoritesRepository.listFavorites());
+      const result = await this.favoritesRepository.listFavorites(nextPage);
+      this.books.set(loadMore ? [...this.books(), ...result.items] : result.items);
+      this.page.set(result.page);
+      this.hasMore.set(canLoadMorePages(result.page, result.hasMore));
     } finally {
       this.loading.set(false);
+      this.loadingMore.set(false);
     }
   }
 }

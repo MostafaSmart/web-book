@@ -5,12 +5,39 @@
     <p>{{ 'BOOKS.DETAILS.NOT_FOUND' | translate }}</p>
   } @else if (book(); as item) {
     <div class="details-grid section-reveal">
-      <div class="details-gallery stagger-grid">
-        @for (image of gallery(); track image) {
-          <img [src]="image" [alt]="item.title" />
+      <div class="details-gallery">
+        @if (gallery().length > 0) {
+          <!-- الصورة الرئيسية المعروضة حالياً -->
+          <div class="gallery-main">
+            <img [src]="gallery()[activeImageIndex()]" [alt]="item.title" class="gallery-main__img" />
+
+            <!-- أزرار التنقل (تظهر فقط إذا كان هناك أكثر من صورة) -->
+            @if (gallery().length > 1) {
+              <button type="button" class="gallery-nav gallery-nav--prev" (click)="prevImage()" aria-label="Previous image">
+                &#10094;
+              </button>
+              <button type="button" class="gallery-nav gallery-nav--next" (click)="nextImage()" aria-label="Next image">
+                &#10095;
+              </button>
+            }
+          </div>
+
+          <!-- الصور المصغرة Thumbnails (تظهر فقط عند وجود أكثر من صورة) -->
+          @if (gallery().length > 1) {
+            <div class="gallery-thumbs">
+              @for (image of gallery(); track image; let idx = $index) {
+                <button
+                  type="button"
+                  class="gallery-thumb"
+                  [class.is-active]="activeImageIndex() === idx"
+                  (click)="setActiveImage(idx)">
+                  <img [src]="image" [alt]="item.title" />
+                </button>
+              }
+            </div>
+          }
         }
       </div>
-
       <div class="details-content">
         <span class="eyebrow">{{ item.categoryName }}</span>
         <h1>{{ item.title }}</h1>
@@ -77,13 +104,18 @@
             <button
               type="button"
               class="favorite-button"
-              [class.is-active]="isFavorite()"
+              [class.is-active]="item.isFavorite === 1"
               [disabled]="favoriteLoading()"
               (click)="toggleFavorite()"
             >
-              <span class="favorite-button__icon">{{ isFavorite() ? '♥' : '♡' }}</span>
+              <span class="favorite-button__icon">  {{ item.isFavorite === 1 ? '♥' : '♡' }}</span>
               <span>
-                {{ (isFavorite() ? 'BOOKS.DETAILS.FAVORITE_REMOVE' : 'BOOKS.DETAILS.FAVORITE_ADD') | translate }}
+
+                    {{
+                  (item.isFavorite === 1
+                    ? 'BOOKS.DETAILS.FAVORITE_REMOVE'
+                    : 'BOOKS.DETAILS.FAVORITE_ADD') | translate
+                }}
               </span>
             </button>
           </div>

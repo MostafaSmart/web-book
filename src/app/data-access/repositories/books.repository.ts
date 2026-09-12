@@ -7,6 +7,8 @@ import { PagedResult } from '../../shared/models/paged-result.model';
 import { SearchSuggestion } from '../../shared/models/search-suggestion.model';
 import { mapBook, mapBookListItems } from '../mappers/book.mapper';
 import { toPagedResult } from '../mappers/paged-result.mapper';
+import { Cart } from '../../shared/models/cart.model';
+import { mapCart } from '../mappers/cart.mapper';
 
 @Injectable({ providedIn: 'root' })
 export class BooksRepository {
@@ -18,14 +20,20 @@ export class BooksRepository {
     return mapBookListItems(data);
   }
 
-  async getRecentBooks(page = 1, limit = 20): Promise<PagedResult<BookListItem>> {
+  async getRecentBooks(page = 1, limit = 15): Promise<PagedResult<BookListItem>> {
     return this.searchBooks({ page, limit, sort: 'newest' });
+  }
+
+  async addFavorite(bookId: number): Promise<boolean> {
+    const body: Record<string, number> = { bookId };
+    const { data } = await this.api.post<unknown>('/api/store/favorites/toggle', body);
+    return true ;
   }
 
   async getBooksByCategory(
     categoryId: number,
     page = 1,
-    limit = 20,
+    limit = 10,
     sort: BookSortOption = 'newest'
   ): Promise<PagedResult<BookListItem>> {
     const { data, meta } = await this.api.get<unknown[]>(
@@ -44,7 +52,7 @@ export class BooksRepository {
   async getBooksByAuthor(
     authorId: number,
     page = 1,
-    limit = 20,
+    limit = 10,
     sort: BookSortOption = 'newest'
   ): Promise<PagedResult<BookListItem>> {
     const { data, meta } = await this.api.get<unknown[]>(`/api/store/authors/${authorId}/books`, {

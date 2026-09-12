@@ -9,6 +9,8 @@ import { OrdersRepository } from '../../../data-access/repositories/orders.repos
 import { CartItemView } from '../../../shared/models/cart-item-view.model';
 import { AuthFacade } from '../../auth/auth.facade';
 import { CartFacade } from '../cart.facade';
+import { NgOptimizedImage } from '@angular/common';
+import { AppUser } from '../../../shared/models/app-user.model';
 
 type CartStep = 1 | 2;
 
@@ -16,7 +18,7 @@ type CartStep = 1 | 2;
   selector: 'app-cart-page',
   imports: [ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './cart-page.component.html',
-  styleUrl: './cart-page.component.css'
+  styleUrl: './cart-page.component.css',
 })
 export class CartPageComponent {
   private readonly formBuilder = inject(FormBuilder);
@@ -36,13 +38,15 @@ export class CartPageComponent {
   readonly updatingBookId = signal<number | null>(null);
   readonly items = signal<CartItemView[]>([]);
   readonly hasItems = computed(() => this.items().length > 0);
-  readonly totalAmount = computed(() => this.items().reduce((sum, item) => sum + item.lineTotal, 0));
+  readonly totalAmount = computed(() =>
+    this.items().reduce((sum, item) => sum + item.lineTotal, 0),
+  );
   readonly totalBooks = computed(() =>
-    this.items().reduce((sum, item) => sum + item.requestedQuantity, 0)
+    this.items().reduce((sum, item) => sum + item.requestedQuantity, 0),
   );
   readonly hasUnpricedItems = computed(() => this.items().some((item) => !item.hasPrice));
   readonly totalCurrency = computed(
-    () => this.items().find((item) => item.hasPrice)?.currency ?? 'YER'
+    () => this.items().find((item) => item.hasPrice)?.currency ?? 'YER',
   );
   readonly canContinue = computed(() => this.hasItems() && !this.loading());
   readonly governorates = [
@@ -55,16 +59,26 @@ export class CartPageComponent {
     { value: 'ذمار', en: 'Dhamar' },
     { value: 'مأرب', en: 'Marib' },
     { value: 'أمانة العاصمة', en: 'Capital Secretariat' },
-    { value: 'البيضاء', en: 'Al Bayda' }
+    { value: 'البيضاء', en: 'Al Bayda' },
   ];
   readonly checkoutForm = this.formBuilder.nonNullable.group({
     governorate: ['إب', [Validators.required]],
     addressLine: [''],
     contactPhone: [''],
-    notes: ['']
+    notes: [''],
   });
 
   constructor() {
+
+    effect(() => {
+      const user = this.authFacade.appUser();
+
+      if (user) {
+        this.checkoutForm.patchValue({
+          contactPhone: user.phone,
+        });
+      }
+    });
     effect(() => {
       this.languageService.language();
 
@@ -74,7 +88,7 @@ export class CartPageComponent {
         canonicalPath: '/cart',
         language: this.languageService.language(),
         robots: 'noindex,nofollow',
-        includeSiteSchemas: false
+        includeSiteSchemas: false,
       });
     });
 
@@ -110,8 +124,8 @@ export class CartPageComponent {
           hasPrice: hasDisplayPrice(item.unitPrice),
           availableQuantity: item.availableQuantity ?? Number.MAX_SAFE_INTEGER,
           requestedQuantity: item.quantity,
-          lineTotal: item.lineTotal
-        }))
+          lineTotal: item.lineTotal,
+        })),
       );
     } catch {
       this.errorMessage.set(this.translateService.instant('CART.LOAD_ERROR'));
@@ -137,7 +151,7 @@ export class CartPageComponent {
       this.successMessage.set(
         nextQuantity > 0
           ? this.translateService.instant('CART.UPDATE_SUCCESS')
-          : this.translateService.instant('CART.REMOVE_SUCCESS')
+          : this.translateService.instant('CART.REMOVE_SUCCESS'),
       );
     } catch (error) {
       this.errorMessage.set(this.resolveCartError(error));
@@ -183,6 +197,7 @@ export class CartPageComponent {
       this.checkoutForm.markAllAsTouched();
       return;
     }
+
 
     if (!this.authFacade.isLoggedIn()) {
       await this.router.navigate(['/auth/login']);

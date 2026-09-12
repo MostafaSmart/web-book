@@ -3,6 +3,12 @@ export interface BookTag {
   name: string;
 }
 
+export interface ImageItem {
+  id: number;
+  url: string;
+  sortOrder: number;
+
+}
 export interface Book {
   id: number;
   title: string;
@@ -18,7 +24,8 @@ export interface Book {
   rating: number;
   ratingCount: number;
   coverImage: string;
-  images: string[];
+  isFavorite: number;
+  images: ImageItem[];
   tags: BookTag[];
   createdAt: string | null;
   updatedAt: string | null;

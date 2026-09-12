@@ -27,7 +27,7 @@ export class OrdersRepository {
     return order;
   }
 
-  async getOrders(page = 1, limit = 20): Promise<PagedResult<Order>> {
+  async getOrders(page = 1, limit = 10): Promise<PagedResult<Order>> {
     const { data, meta } = await this.api.get<unknown[]>('/api/store/orders', {
       params: { page, limit }
     });

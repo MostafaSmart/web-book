@@ -5,6 +5,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
 import { Author } from '../../../shared/models/author.model';
+import { MAX_LIST_PAGES, canLoadMorePages } from '../../../core/constants/pagination';
 import { LanguageService } from '../../../core/services/language.service';
 import { SeoService } from '../../../core/services/seo.service';
 import { sortBooksByOption } from '../../../core/utils/book-sort';
@@ -39,6 +40,7 @@ export class SearchPageComponent {
   readonly loadingCategories = signal(true);
   readonly loadingAuthors = signal(true);
   readonly searching = signal(false);
+  readonly loadingMore = signal(false);
   readonly suggestionsLoading = signal(false);
   readonly filtersOpen = signal(false);
   readonly categories = signal<Category[]>([]);
@@ -46,6 +48,8 @@ export class SearchPageComponent {
   readonly suggestions = signal<SearchSuggestion[]>([]);
   readonly rawResults = signal<BookListItem[]>([]);
   readonly executedTerm = signal('');
+  readonly page = signal(1);
+  readonly hasMore = signal(false);
   readonly filterMode = signal<SearchFilterMode>('category');
   readonly selectedCategoryId = signal('');
   readonly selectedAuthorId = signal<number | ''>('');
@@ -164,6 +168,8 @@ export class SearchPageComponent {
       this.executedTerm.set('');
       this.rawResults.set([]);
       this.suggestions.set([]);
+      this.page.set(1);
+      this.hasMore.set(false);
       await this.router.navigate([], {
         relativeTo: this.route,
         queryParams: { q: null },
@@ -175,6 +181,8 @@ export class SearchPageComponent {
 
     this.searching.set(true);
     this.suggestions.set([]);
+    this.page.set(1);
+    this.hasMore.set(false);
 
     try {
       await this.router.navigate([], {
@@ -188,14 +196,43 @@ export class SearchPageComponent {
         categoryId: this.activeCategoryId(),
         authorId: this.activeAuthorId(),
         sort: this.form.controls.sort.getRawValue(),
-        limit: 40,
+        limit: 20,
         page: 1
       });
       this.rawResults.set(result.items);
+      this.page.set(result.page);
+      this.hasMore.set(canLoadMorePages(result.page, result.hasMore));
       this.executedTerm.set(term);
       this.filtersOpen.set(false);
     } finally {
       this.searching.set(false);
+    }
+  }
+
+  async loadMoreResults() {
+    const term = this.executedTerm();
+    const nextPage = this.page() + 1;
+
+    if (!this.hasSearched() || nextPage > MAX_LIST_PAGES || this.loadingMore()) {
+      return;
+    }
+
+    this.loadingMore.set(true);
+
+    try {
+      const result = await this.booksRepository.searchBooks({
+        q: term,
+        categoryId: this.activeCategoryId(),
+        authorId: this.activeAuthorId(),
+        sort: this.form.controls.sort.getRawValue(),
+        limit: 20,
+        page: nextPage
+      });
+      this.rawResults.set([...this.rawResults(), ...result.items]);
+      this.page.set(result.page);
+      this.hasMore.set(canLoadMorePages(result.page, result.hasMore));
+    } finally {
+      this.loadingMore.set(false);
     }
   }
 

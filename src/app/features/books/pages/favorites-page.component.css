@@ -64,6 +64,26 @@
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
 }
 
+
+.load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+  border: 0;
+  background: var(--brand);
+  color: white;
+  border-radius: var(--radius-pill);
+  padding: 0.9rem 1.3rem;
+  cursor: pointer;
+}
+
+.load-more:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
 @media (max-width: 640px) {
   .books-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));

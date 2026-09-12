@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { distinctUntilChanged, map } from 'rxjs';
+import { MAX_LIST_PAGES, canLoadMorePages } from '../../../../core/constants/pagination';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { hasDisplayPrice } from '../../../../core/utils/display-price';
@@ -155,6 +156,11 @@ export class CategoryPlaceholderPageComponent {
 
     try {
       const nextPage = loadMore ? this.page() + 1 : 1;
+
+      if (loadMore && nextPage > MAX_LIST_PAGES) {
+        return;
+      }
+
       const result = await this.booksRepository.getBooksByCategory(
         categoryId,
         nextPage,
@@ -163,7 +169,7 @@ export class CategoryPlaceholderPageComponent {
       );
       this.books.set(loadMore ? [...this.books(), ...result.items] : result.items);
       this.page.set(result.page);
-      this.hasMore.set(result.hasMore);
+      this.hasMore.set(canLoadMorePages(result.page, result.hasMore));
     } finally {
       this.loading.set(false);
       this.loadingMore.set(false);

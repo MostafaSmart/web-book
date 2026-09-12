@@ -21,7 +21,7 @@
             @if (isBannerLoaded(index)) {
               <img
                 [src]="banner.image"
-                [alt]="banner.text"
+                [alt]="bannerText(banner)"
                 class="hero__image"
                 [attr.loading]="index === 0 ? 'eager' : 'lazy'"
                 [attr.decoding]="'async'"
@@ -71,7 +71,7 @@
       </div>
 
       <div class="home-categories-grid stagger-grid">
-        @for (category of homeCategories(); track category.id) {
+        @for (category of homeCategories(); track trackCategory($index, category)) {
           <a class="home-category-card" [routerLink]="['/categories', category.id]">
             @if (category.imageUrl) {
               <img [src]="category.imageUrl" [alt]="category.name" class="home-category-card__image" />
@@ -100,7 +100,7 @@
     </div>
 
     <div class="feature-list">
-      @for (feature of localizedFeatures(); track feature) {
+      @for (feature of localizedFeatures(); track $index) {
         <div class="feature-pill">{{ feature }}</div>
       }
     </div>

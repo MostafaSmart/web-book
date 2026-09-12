@@ -65,7 +65,12 @@
 
       @if (hasMore()) {
         <button type="button" class="load-more" (click)="loadMore()" [disabled]="loadingMore()">
-          {{ 'BOOKS.RECENT.LOAD_MORE' | translate }}
+          @if (loadingMore()) {
+            <span class="ui-spinner"></span>
+            <span>{{ 'COMMON.LOADING' | translate }}</span>
+          } @else {
+            {{ 'BOOKS.RECENT.LOAD_MORE' | translate }}
+          }
         </button>
       }
     }

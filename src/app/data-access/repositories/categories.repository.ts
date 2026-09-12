@@ -37,7 +37,7 @@ export class CategoriesRepository {
   async getBooksByCategory(
     categoryId: number,
     page = 1,
-    limit = 20,
+    limit = 10,
     sort: BookSortOption = 'newest'
   ): Promise<PagedResult<BookListItem>> {
     const { data, meta } = await this.api.get<unknown[]>(

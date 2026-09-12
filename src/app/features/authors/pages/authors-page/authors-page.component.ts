@@ -4,6 +4,7 @@ import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { debounceTime, distinctUntilChanged, map } from 'rxjs';
+import { MAX_LIST_PAGES, canLoadMorePages } from '../../../../core/constants/pagination';
 import { LanguageService } from '../../../../core/services/language.service';
 import { SeoService } from '../../../../core/services/seo.service';
 import { AuthorsRepository } from '../../../../data-access/repositories/authors.repository';
@@ -23,15 +24,18 @@ export class AuthorsPageComponent {
   private readonly router = inject(Router);
   private readonly authorsRepository = inject(AuthorsRepository);
   private readonly seoService = inject(SeoService);
+  private readonly pageSize = 20;
   readonly languageService = inject(LanguageService);
   readonly loading = signal(true);
   readonly searching = signal(false);
+  readonly loadingMore = signal(false);
   readonly suggestionsLoading = signal(false);
   readonly searchFocused = signal(false);
-  readonly topAuthors = signal<Author[]>([]);
-  readonly searchResults = signal<Author[]>([]);
+  readonly authors = signal<Author[]>([]);
   readonly suggestions = signal<AuthorSearchSuggestion[]>([]);
   readonly executedTerm = signal('');
+  readonly page = signal(1);
+  readonly hasMore = signal(false);
   readonly showSuggestions = computed(
     () => this.searchFocused() && (this.suggestionsLoading() || this.suggestions().length > 0)
   );
@@ -39,11 +43,8 @@ export class AuthorsPageComponent {
     term: ''
   });
   readonly hasSearched = computed(() => this.executedTerm().length >= 2);
-  readonly displayedAuthors = computed(() =>
-    this.hasSearched() ? this.searchResults() : this.topAuthors()
-  );
   readonly showEmptyState = computed(
-    () => !this.loading() && !this.searching() && !this.displayedAuthors().length
+    () => !this.loading() && !this.searching() && !this.authors().length
   );
 
   constructor() {
@@ -61,13 +62,13 @@ export class AuthorsPageComponent {
       });
     });
 
-    void this.loadTopAuthors();
-
     const initialTerm = this.sanitizeSearchTerm(this.route.snapshot.queryParamMap.get('q') ?? '');
 
     if (initialTerm.length >= 2) {
       this.form.controls.term.setValue(initialTerm, { emitEvent: false });
       void this.submitSearch(initialTerm);
+    } else {
+      void this.loadAuthors();
     }
 
     this.form.controls.term.valueChanges
@@ -96,6 +97,8 @@ export class AuthorsPageComponent {
 
     this.searching.set(true);
     this.hideSuggestions();
+    this.page.set(1);
+    this.hasMore.set(false);
 
     try {
       await this.router.navigate([], {
@@ -104,10 +107,33 @@ export class AuthorsPageComponent {
         queryParamsHandling: 'merge',
         replaceUrl: true
       });
-      this.searchResults.set(await this.authorsRepository.searchAuthors(term));
+      const result = await this.authorsRepository.getAuthors(term, 1, this.pageSize);
+      this.authors.set(result.items);
+      this.page.set(result.page);
+      this.hasMore.set(canLoadMorePages(result.page, result.hasMore));
       this.executedTerm.set(term);
     } finally {
       this.searching.set(false);
+    }
+  }
+
+  async loadMoreAuthors() {
+    const nextPage = this.page() + 1;
+
+    if (nextPage > MAX_LIST_PAGES || this.loadingMore()) {
+      return;
+    }
+
+    this.loadingMore.set(true);
+
+    try {
+      const query = this.hasSearched() ? this.executedTerm() : '';
+      const result = await this.authorsRepository.getAuthors(query, nextPage, this.pageSize);
+      this.authors.set([...this.authors(), ...result.items]);
+      this.page.set(result.page);
+      this.hasMore.set(canLoadMorePages(result.page, result.hasMore));
+    } finally {
+      this.loadingMore.set(false);
     }
   }
 
@@ -153,7 +179,6 @@ export class AuthorsPageComponent {
 
   private async clearSearch() {
     this.executedTerm.set('');
-    this.searchResults.set([]);
     this.hideSuggestions();
 
     await this.router.navigate([], {
@@ -162,13 +187,20 @@ export class AuthorsPageComponent {
       queryParamsHandling: 'merge',
       replaceUrl: true
     });
+
+    await this.loadAuthors();
   }
 
-  private async loadTopAuthors() {
+  private async loadAuthors() {
     this.loading.set(true);
+    this.page.set(1);
+    this.hasMore.set(false);
 
     try {
-      this.topAuthors.set(await this.authorsRepository.getTopAuthors());
+      const result = await this.authorsRepository.getAuthors('', 1, this.pageSize);
+      this.authors.set(result.items);
+      this.page.set(result.page);
+      this.hasMore.set(canLoadMorePages(result.page, result.hasMore));
     } finally {
       this.loading.set(false);
     }

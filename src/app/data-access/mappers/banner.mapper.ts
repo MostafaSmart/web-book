@@ -12,10 +12,21 @@ export function mapBanner(value: unknown): BannerItem | null {
     return null;
   }
 
+  if (typeof raw['web'] === 'boolean' && raw['web'] === false) {
+    return null;
+  }
+
+  const image = String(raw['imageUrl'] ?? raw['image'] ?? '');
+
+  if (!image) {
+    return null;
+  }
+
   return {
     id,
-    image: String(raw['imageUrl'] ?? raw['image'] ?? ''),
+    image,
     order: Number(raw['sortOrder'] ?? raw['order'] ?? 0) || 0,
-    text: String(raw['text'] ?? '')
+    text: String(raw['text'] ?? ''),
+    textEn: String(raw['textEn'] ?? raw['text'] ?? '')
   };
 }

@@ -79,7 +79,7 @@
                 @if (item.hasPrice) {
                   <strong>{{ item.price }} {{ item.currency }}</strong>
                 }
-                <span>{{ 'CART.AVAILABLE' | translate }}: {{ item.availableQuantity }}</span>
+<!--                <span>{{ 'CART.AVAILABLE' | translate }}: {{ item.availableQuantity }}</span>-->
               </div>
 
               <div class="cart-item__actions">
@@ -149,7 +149,7 @@
 
         <label>
           <span>{{ 'CART.CONTACT_PHONE' | translate }}</span>
-          <input type="tel" formControlName="contactPhone" [placeholder]="'CART.CONTACT_PLACEHOLDER' | translate" />
+          <input type="tel" formControlName="contactPhone" [placeholder]="'CART.CONTACT_PLACEHOLDER' | translate" value="{{this.authFacade.appUser()?.phone}}" />
         </label>
 
         <label>

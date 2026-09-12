@@ -46,24 +46,33 @@
         <div class="order-card order-items">
           <div class="order-card__header">
             <h2>{{ 'ORDERS.DETAILS.REQUESTED_BOOKS' | translate }}</h2>
-            <span>{{ totalBooks() }} {{ 'ORDERS.DETAILS.ITEMS' | translate }}</span>
+            <span class="order-items__badge">{{ totalBooks() }} {{ 'ORDERS.DETAILS.ITEMS' | translate }}</span>
           </div>
 
-          @for (item of items(); track item.id) {
-            <article class="order-item">
-              <img [src]="item.coverImage" [alt]="item.title" />
-              <div class="order-item__body">
-                <h3>{{ item.title }}</h3>
-                <p>{{ item.authorName }}</p>
+          <div class="order-items__list">
+            @for (item of items(); track item.id) {
+              <article class="order-item">
+                <div class="order-item__main">
+                  <h3 class="order-item__title">{{ item.title }}</h3>
+                  <p class="order-item__author">{{ item.authorName }}</p>
+                </div>
+
                 <div class="order-item__meta">
-                  <span>{{ 'ORDERS.DETAILS.QUANTITY' | translate }}: {{ item.quantity }}</span>
+                  <div class="order-item__qty">
+                    <span>{{ 'ORDERS.DETAILS.QUANTITY' | translate }}</span>
+                    <strong>x{{ item.quantity }}</strong>
+                  </div>
+
                   @if (item.hasPrice) {
-                    <strong>{{ item.lineTotal }} {{ item.currency }}</strong>
+                    <div class="order-item__price">
+                      <strong>{{ item.lineTotal }}</strong>
+                      <small>{{ item.currency }}</small>
+                    </div>
                   }
                 </div>
-              </div>
-            </article>
-          }
+              </article>
+            }
+          </div>
         </div>
 
         <div class="order-card order-address">

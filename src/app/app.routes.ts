@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 import { authEntryGuard } from './features/auth/guards/auth-entry.guard';
 import { completeProfileGuard } from './features/auth/guards/complete-profile.guard';
 import { authRequiredGuard } from './features/auth/guards/auth-required.guard';
+import { PrivacyPolicyComponent } from './features/privacy-policy/pages/privacy-policy.component';
 
 export const routes: Routes = [
   {
@@ -131,7 +132,14 @@ export const routes: Routes = [
           import('./features/auth/pages/order-details-page.component').then(
             (m) => m.OrderDetailsPageComponent
           )
-      }
+      },
+      {
+        path: 'privacy-policy',
+        loadComponent: () =>
+          import('./features/privacy-policy/pages/privacy-policy.component').then(
+            (m) => m.PrivacyPolicyComponent
+          )
+      },
     ]
   },
   {

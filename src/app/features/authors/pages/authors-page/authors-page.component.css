@@ -148,6 +148,26 @@
   grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
 }
 
+.load-more {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 1.5rem;
+  border: 0;
+  padding: 0.9rem 1.3rem;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(135deg, var(--brand), var(--brand-strong));
+  color: white;
+  cursor: pointer;
+  font: inherit;
+}
+
+.load-more:disabled {
+  opacity: 0.75;
+  cursor: wait;
+}
+
 .author-card {
   display: grid;
   grid-template-columns: 5.5rem 1fr;
