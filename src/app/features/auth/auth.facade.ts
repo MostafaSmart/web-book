@@ -19,12 +19,17 @@ export class AuthFacade {
   private readonly router = inject(Router);
   private readonly initializationPromise: Promise<void>;
 
+  // 1. إضافة Signal لتتبع التوكن تفاعلياً
+  private readonly userToken = signal<string | null>(null);
+
   readonly appUser = signal<AppUser | null>(null);
   readonly hasRegistrationToken = signal(false);
   readonly initialized = signal(false);
   readonly loading = signal(false);
   readonly errorMessage = signal<string | null>(null);
-  readonly isLoggedIn = computed(() => !!this.tokenStorage.getUserToken() && !!this.appUser());
+
+  // 2. تحديث الـ computed لتعتمد على Signals فقط (userToken + appUser)
+  readonly isLoggedIn = computed(() => !!this.userToken() && !!this.appUser());
   readonly isProfileComplete = computed(() => !!this.appUser()?.profileComplete);
 
   constructor() {
@@ -45,7 +50,6 @@ export class AuthFacade {
       const result = await signInWithPopup(this.auth, provider);
       const credential = GoogleAuthProvider.credentialFromResult(result);
 
-// 2. استخراج Google ID Token الأصلي وليس Firebase ID Token
       const googleIdToken = credential?.idToken;
 
       if (!googleIdToken) {
@@ -64,6 +68,7 @@ export class AuthFacade {
         this.tokenStorage.clearUserToken();
         this.tokenStorage.clearUser();
         this.tokenStorage.setRegistrationToken(authResult.registrationToken);
+        this.userToken.set(null); // تفريغ التوكن
         this.appUser.set(authResult.user);
         this.hasRegistrationToken.set(true);
         return 'complete-profile';
@@ -111,9 +116,9 @@ export class AuthFacade {
     }
   }
 
-
   async logout() {
     this.tokenStorage.clearSession();
+    this.userToken.set(null); // 3. تفريغ الـ Signal عند تسجيل الخروج
     this.appUser.set(null);
     this.hasRegistrationToken.set(false);
     this.errorMessage.set(null);
@@ -129,6 +134,7 @@ export class AuthFacade {
 
   private persistAuthenticatedSession(token: string, user: AppUser | null) {
     this.tokenStorage.setUserToken(token);
+    this.userToken.set(token); // 4. تحديث الـ Signal فور الحفظ
 
     if (user) {
       this.tokenStorage.setUser(user);
@@ -142,6 +148,7 @@ export class AuthFacade {
       const user = this.tokenStorage.getUser();
       const registrationToken = this.tokenStorage.getRegistrationToken();
 
+      this.userToken.set(token); // 5. تعيين التوكن عند استعادة الجلسة
       this.hasRegistrationToken.set(!!registrationToken);
 
       if (token && user?.profileComplete) {
@@ -150,12 +157,11 @@ export class AuthFacade {
         this.appUser.set(user);
       } else {
         this.tokenStorage.clearSession();
+        this.userToken.set(null);
         this.appUser.set(null);
       }
     } finally {
       this.initialized.set(true);
     }
   }
-
-
 }
