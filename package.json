@@ -10,6 +10,7 @@
     "generate:sitemap": "node generate-sitemap.mjs",
     "prewatch": "npm run generate:firebase-config",
     "build": "npm run generate:sitemap && npx ng build --configuration production",
+    "deploy:cf": "npm run build && wrangler deploy",
     "watch": "ng build --watch --configuration development",
     "pretest": "npm run generate:firebase-config",
     "test": "ng test"

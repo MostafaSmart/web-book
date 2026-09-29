@@ -1,0 +1,40 @@
+@if (visible()) {
+  <aside
+    class="app-banner"
+    [class.app-banner--leaving]="leaving()"
+    role="complementary"
+    [attr.aria-label]="'APP_BANNER.TITLE' | translate"
+  >
+    <button
+      type="button"
+      class="app-banner__close"
+      (click)="dismiss()"
+      [attr.aria-label]="'APP_BANNER.DISMISS' | translate"
+    >
+      <span aria-hidden="true">&times;</span>
+    </button>
+
+    <div class="app-banner__brand">
+      <img
+        class="app-banner__logo"
+        src="/brand/logo_lite.png"
+        width="40"
+        height="40"
+        alt=""
+      />
+      <div class="app-banner__copy">
+        <p class="app-banner__title">{{ 'APP_BANNER.TITLE' | translate }}</p>
+        <p class="app-banner__subtitle">{{ 'APP_BANNER.SUBTITLE' | translate }}</p>
+      </div>
+    </div>
+
+    <a
+      class="app-banner__cta"
+      [href]="playStoreUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      {{ 'APP_BANNER.CTA' | translate }}
+    </a>
+  </aside>
+}

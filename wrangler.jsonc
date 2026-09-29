@@ -1,9 +1,11 @@
 {
   "name": "web",
+  "main": "workers/social-preview/index.ts",
   "compatibility_date": "2026-07-01",
   "assets": {
     "directory": "./dist/my-app/browser",
-    "not_found_handling": "single-page-application"
-
+    "not_found_handling": "single-page-application",
+    "binding": "ASSETS",
+    "run_worker_first": ["/books/*", "/authors/*", "/categories/*"]
   }
 }

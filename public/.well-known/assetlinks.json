@@ -1,0 +1,15 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.tahawal.novara",
+      "sha256_cert_fingerprints": [
+        "a7:69:68:5d:20:be:03:a8:6c:39:2f:66:bc:c3:8a:63:ab:9e:6e:59:c7:85:ef:ba:08:73:89:71:9d:3f:d9:6d",
+        "AB:0D:95:0D:40:1A:99:17:F6:73:67:04:71:12:D6:7C:A3:A4:A4:2F:99:02:94:11:F3:72:CF:42:FA:82:08:19"
+      ]
+    }
+  }
+]

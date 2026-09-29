@@ -2,6 +2,12 @@
   "COMMON": {
     "LOADING": "Loading..."
   },
+  "APP_BANNER": {
+    "TITLE": "Novara Book app",
+    "SUBTITLE": "Continue browsing and shopping in the app",
+    "CTA": "Get the app",
+    "DISMISS": "Dismiss"
+  },
   "NAV": {
     "HOME": "Home",
     "NEW": "New",
